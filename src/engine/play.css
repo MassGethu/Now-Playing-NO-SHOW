@@ -35,7 +35,12 @@
 .play__act { margin: 0; color: var(--live); font-family: var(--font-display); letter-spacing: 0.04em; }
 
 /* ---------- The theatre: proscenium + audience ---------- */
-.play__theatre { position: relative; }
+.play__theatre {
+  /* Size the house by the screen height too, so the stage AND the audience in
+     front of it are both on screen: the reactions are part of the show. */
+  --house-avail: calc(100dvh - var(--bar-h, 3.75rem) - var(--valance-h, 3rem) - var(--caption-h, 2.6rem) - var(--space-3) * 3 - var(--head-h, 4.5rem));
+  position: relative; width: min(100%, max(22rem, calc(var(--house-avail) * 1.24))); margin-inline: auto;
+}
 
 .proscenium { position: relative; padding: var(--frame) var(--frame) 0; }
 .proscenium__arch {
@@ -234,6 +239,11 @@
 .play__foot .play__exit { width: 100%; }
 
 /* ---------- Responsive ---------- */
+@container play (min-width: 901px) {
+  /* One compact line of header so the house gets the height. */
+  .play__head { grid-template-columns: minmax(0, max-content) minmax(0, max-content); justify-content: center; align-items: center; column-gap: var(--space-4); row-gap: 0; text-align: left; justify-items: start; }
+  .play__marquee { grid-row: span 2; justify-self: end; }
+}
 @container play (max-width: 900px) {
   .play__frame { grid-template-columns: minmax(0, 1fr); }
   .play__desk { position: relative; top: 0; max-height: none; overflow: visible; }
