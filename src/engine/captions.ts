@@ -1,3 +1,4 @@
+import { isReducedMotion } from './motion.ts';
 import { el } from './text.ts';
 
 /**
@@ -26,7 +27,13 @@ export function stageDirection(text: string): string {
  */
 export function caption(direction: string, spoken: string[] = []): void {
   const dir = stageDirection(direction);
-  if (visible) visible.textContent = dir;
+  if (visible) {
+    visible.textContent = dir;
+    // Decorative: the new direction is "written" across the bar. Clip only, so contrast is untouched.
+    if (!isReducedMotion() && typeof visible.animate === 'function') {
+      visible.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 560, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    }
+  }
   if (live) {
     const message = [dir, ...spoken].join(' ');
     // Clear then set on the next frame so repeated identical captions are re-announced.

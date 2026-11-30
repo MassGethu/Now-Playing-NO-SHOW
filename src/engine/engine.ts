@@ -223,6 +223,9 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     const act = script.acts[i];
     if (!act) return;
     actLabel.textContent = `Act ${i + 1} of 3 · ${t(act.title)}`;
+    if (!isReducedMotion() && typeof actLabel.animate === 'function') {
+      actLabel.animate([{ transform: 'perspective(400px) rotateX(90deg)' }, { transform: 'perspective(400px) rotateX(-12deg)', offset: 0.7 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+    }
     const spoken = renderLines(act.lines);
     caption(t(act.setting), spoken);
     choicesBox.replaceChildren();

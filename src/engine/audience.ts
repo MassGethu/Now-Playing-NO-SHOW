@@ -144,7 +144,12 @@ export class Audience {
     return { holder, bob, ghost, x, y, scale, critic };
   }
 
+  private lastMood: number | null = null;
+
   update(mood: number): void {
+    const moved = this.lastMood !== null && Math.round(mood) !== Math.round(this.lastMood);
+    const rising = this.lastMood !== null && mood > this.lastMood;
+    this.lastMood = mood;
     const filled = seatsFilled(mood, this.seats.length);
     const seated = new Set(this.order.slice(0, filled));
     this.seats.forEach((s, i) => s.holder.classList.toggle('is-empty', !seated.has(i)));
@@ -154,6 +159,13 @@ export class Audience {
     this.meter.setAttribute('aria-valuenow', String(Math.round(mood)));
     this.meter.setAttribute('aria-valuetext', word);
     (this.meter.firstElementChild as HTMLElement).style.inlineSize = `${mood}%`;
+    if (moved && !isReducedMotion() && typeof this.meter.animate === 'function') {
+      // The needle jumps: a quick swell plus a nudge in the direction the house moved.
+      this.meter.animate(
+        [{ transform: 'none', filter: 'none' }, { transform: `scaleY(1.9) translateX(${rising ? 3 : -3}px)`, filter: 'brightness(1.7)' }, { transform: 'none', filter: 'none' }],
+        { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      );
+    }
   }
 
   private present(): Seat[] {
