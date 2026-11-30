@@ -2,7 +2,7 @@
 
 *The page didn't show. The ghosts did.*
 
-Our entry to the haX.baby 404 Hackathon (World: **Haunted**). Any missing URL on this site returns a **real HTTP 404**. A giant 404 made of ghosts rises out of the fog in the hallway of the Ghost Light Theatre, the usher shoves you through a trapdoor, you tumble down the theatre's pipes and slide into a seat: your lost URL is tonight's show. You play the stage manager; a cast of incompetent ghost actors performs your cues badly; the ghost audience decides the ending. The plain-language error and the Home button sit in the top bar from the very first frame, the intro is skippable (Skip / Escape), and with reduced motion you go straight to the show.
+Our entry to the haX.baby 404 Hackathon (World: **Haunted**). Any missing URL on this site returns a **real HTTP 404**. A giant 404 made of ghosts rises out of the fog in the hallway of the Ghost Light Theatre, the usher shoves you through a trapdoor, you tumble down the theatre's pipes and slide into a seat. Followed a broken link? The usher shoves you straight into your show. Typed the address yourself? The usher stands over the four doors like a reaper and makes you pick one. Either way, your lost URL is tonight's show. You play the stage manager; a cast of incompetent ghost actors performs your cues badly; the ghost audience decides the ending. The plain-language error and the Home button sit in the top bar from the very first frame, the intro is skippable (Skip / Escape), and with reduced motion it's replaced by a caption.
 
 **Live:** https://now-playing-no-show.netlify.app · try https://now-playing-no-show.netlify.app/ghost or https://now-playing-no-show.netlify.app/deep/lost/page
 

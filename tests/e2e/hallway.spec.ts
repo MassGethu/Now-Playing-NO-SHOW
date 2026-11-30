@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, shoot, skipIntro, toHallway, watchErrors, WIDTHS } from './helpers.ts';
+import { BY_LINK, expectAccessible, shoot, skipIntro, toHallway, watchErrors, WIDTHS } from './helpers.ts';
 
 for (const path of ['/', '/programme/', '/about/', '/credits/']) {
   test(`real route ${path} returns 200`, async ({ page }) => {
@@ -38,10 +38,10 @@ for (const path of ['/ghost', '/deep/lost/page']) {
   });
 }
 
-test('intro plays, then the usher pushes the visitor into their own show automatically', async ({ page }) => {
+test('followed a link: intro plays, the hallway holds, then the usher shoves the visitor into their own show', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const check = watchErrors(page);
-  await page.goto('/ghost');
+  await page.goto('/ghost', BY_LINK);
   const skip = page.locator('#intro-host').getByRole('button', { name: /skip/i });
   await expect(skip).toBeVisible();
   // Home stays visible and clickable above the intro.
@@ -50,7 +50,10 @@ test('intro plays, then the usher pushes the visitor into their own show automat
     const r = document.querySelector('.house-bar__home')!.getBoundingClientRect();
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.house-bar__home') !== null;
   })).toBe(true);
-  await expect(page.locator('.play')).toBeVisible({ timeout: 20_000 });
+  // After the intro the four doors are on screen for a beat (no flash), with the usher's shove line.
+  await expect(page.locator('.usher__line')).toContainText('doomed', { timeout: 20_000 });
+  await expect(page.locator('.door--chosen')).toBeVisible();
+  await expect(page.locator('.play')).toBeVisible({ timeout: 5_000 });
   await expect(page.locator('#intro-host')).toBeEmpty();
   const genre = await page.locator('.play').getAttribute('class');
   await page.locator('.play__exit').click();
@@ -59,22 +62,41 @@ test('intro plays, then the usher pushes the visitor into their own show automat
   check();
 });
 
-test('Skip intro and Escape both skip straight to the show', async ({ page }) => {
+test('typed a lost address: the intro drops you in the hallway and the reaper usher makes you pick a door', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const check = watchErrors(page);
   await page.goto('/ghost');
+  await expect(page.locator('#intro-host')).toBeEmpty({ timeout: 20_000 });
+  await expect(page.locator('.door')).toHaveCount(4);
+  await expect(page.locator('.usher')).toHaveClass(/usher--reaper/);
+  await expect(page.locator('.usher__line')).toContainText('Pick a door');
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.play')).toHaveCount(0);
+  await page.locator('.door--visitor').click();
+  await expect(page.locator('.play')).toBeVisible({ timeout: 5_000 });
+  check();
+});
+
+test('Skip intro and Escape both skip ahead (link → show, typed → doors)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/ghost', BY_LINK);
   await page.locator('#intro-host').getByRole('button', { name: /skip/i }).click();
-  await expect(page.locator('.play')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('.play')).toBeVisible({ timeout: 5000 });
   await page.goto('/ghost/again');
   await page.locator('#intro-host').getByRole('button', { name: /skip/i }).waitFor();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.play')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('.door')).toHaveCount(4, { timeout: 3000 });
+  await expect(page.locator('.play')).toHaveCount(0);
 });
 
-test('reduced motion: no intro animation, straight into the show with a caption', async ({ page }) => {
+test('reduced motion: no intro animation; link → straight into the show, typed → the doors', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/ghost');
+  await page.goto('/ghost', BY_LINK);
   await expect(page.locator('.play')).toBeVisible({ timeout: 3000 });
   await expect(page.locator('#intro-host')).toBeEmpty();
+  await page.goto('/ghost/typed');
+  await expect(page.locator('.door')).toHaveCount(4, { timeout: 3000 });
+  await expect(page.locator('.usher__line')).toContainText('Pick a door');
 });
 
 test('fuzzy suggestion points to a real route', async ({ page }) => {
@@ -160,10 +182,10 @@ test('Motion toggle overrides the OS: OS reduce + toggle on → intro and play a
   await page.locator('[data-control="motion"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
   expect(await cssRunning(page)).toBe(true);
-  await page.reload();
+  await page.goto('/ghost', BY_LINK);
   await expect(page.locator('#intro-host').getByRole('button', { name: /skip/i })).toBeVisible();
   await skipIntro(page);
-  await page.locator('.choice').first().click();
+  await page.locator('.choice').first().click({ timeout: 10_000 });
   await expect.poll(() => page.evaluate(() => document.getAnimations().some((a) => a.playState === 'running' && Number(a.effect?.getTiming().duration) > 300))).toBe(true);
 });
 
@@ -175,7 +197,7 @@ test('Motion toggle overrides the OS: OS full motion + toggle off → no intro, 
   await page.locator('[data-control="motion"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   expect(await cssRunning(page)).toBe(false);
-  await page.reload();
+  await page.goto('/ghost', BY_LINK);
   await expect(page.locator('.play')).toBeVisible({ timeout: 3000 });
   await expect(page.locator('#intro-host')).toBeEmpty();
   await page.locator('.choice').first().click();

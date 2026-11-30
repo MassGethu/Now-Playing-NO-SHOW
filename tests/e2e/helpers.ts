@@ -42,10 +42,14 @@ export const WIDTHS = [
 ] as const;
 
 /** Skip the intro if it is running, wait for the auto-entered show, then walk back out to the hallway. */
+/** Navigate as if a link was followed (the browser sends a referrer): those visitors get shoved into a show. */
+export const BY_LINK = { referer: 'https://example.com/an-old-blog-post' };
+
+/** Typed arrivals stop in the hallway after the intro; leave a show if one is open. */
 export async function toHallway(page: Page): Promise<void> {
   await skipIntro(page);
-  await page.locator('.play').waitFor({ timeout: 15_000 });
-  await page.locator('.play__exit').click();
+  await expect(page.locator('.door')).toHaveCount(4, { timeout: 15_000 });
+  if (await page.locator('.play__exit').count()) await page.locator('.play__exit').click();
   await expect(page.locator('.door')).toHaveCount(4);
 }
 

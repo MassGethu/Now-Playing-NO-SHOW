@@ -23,6 +23,11 @@ export interface IntroOptions {
   path: string;
   /** e.g. "A Courtroom Drama": the show they are being pushed into. */
   genreLabel: string;
+  /**
+   * 'push': they followed a link here, so they are headed for their show.
+   * 'pick': they typed a lost address, so they land in the hallway to choose a door.
+   */
+  mode?: 'push' | 'pick';
   /** Called exactly once when the sequence ends or is skipped. */
   onDone: () => void;
 }
@@ -89,11 +94,14 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export function playIntro(opts: IntroOptions): { skip(): void } {
   const { host, path, genreLabel, onDone } = opts;
+  const pick = opts.mode === 'pick';
   let done = false;
 
   if (isReducedMotion()) {
     caption(
-      `The usher pushes you through a trapdoor; you slide down a velvet pipe and land in a seat for ${genreLabel}.`,
+      pick
+        ? 'The usher pushes you through a trapdoor; you slide down a velvet pipe and land in the hallway, facing four doors.'
+        : `The usher pushes you through a trapdoor; you slide down a velvet pipe and land outside the door to ${genreLabel}.`,
     );
     const t = window.setTimeout(() => {
       if (done) return;
@@ -302,8 +310,8 @@ export function playIntro(opts: IntroOptions): { skip(): void } {
   world.append(pipeYou.g);
 
   const marquee = el('div', { className: 'intro__marquee' }, [
-    el('span', { className: 'intro__marquee-small', text: 'Now playing' }),
-    el('span', { className: 'intro__marquee-big', text: genreLabel }),
+    el('span', { className: 'intro__marquee-small', text: pick ? 'Now playing' : 'Your show' }),
+    el('span', { className: 'intro__marquee-big', text: pick ? 'Pick a door' : genreLabel }),
   ]);
   pipeLayer.append(marquee);
 
@@ -331,7 +339,7 @@ export function playIntro(opts: IntroOptions): { skip(): void } {
 
   function skip(): void {
     if (done) return;
-    if (!landed) caption(`You skip the fall and take your seat. Now playing: ${genreLabel}.`);
+    if (!landed) caption(pick ? 'You skip the fall and land in the hallway, facing four doors.' : `You skip the fall. Your show: ${genreLabel}.`);
     finish();
   }
 
@@ -355,9 +363,10 @@ export function playIntro(opts: IntroOptions): { skip(): void } {
   ], { duration: 1300, delay: 1000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 
   at(2200, () => {
-    bubble.textContent = 'Lost? Don’t stand there. Your show’s starting.';
+    const line = pick ? 'Lost? Don’t stand there. Down you go.' : 'Lost? Don’t stand there. Your show’s starting.';
+    bubble.textContent = line;
     bubble.classList.add('is-on');
-    caption('The usher drifts over to you.', ['The Usher: Lost? Don’t stand there. Your show’s starting.']);
+    caption('The usher drifts over to you.', [`The Usher: ${line}`]);
   });
 
   // ---------- Beat 3: the push (3.5–4.8 s) ----------
@@ -468,7 +477,7 @@ export function playIntro(opts: IntroOptions): { skip(): void } {
     for (const c of trail) c.remove();
     pipeLayer.classList.add('is-landed');
     marquee.classList.add('is-lit');
-    caption(`You shoot out of the pipe and land in a velvet seat. Now playing: ${genreLabel}.`);
+    caption(pick ? 'You shoot out of the pipe and land in a velvet seat in the hallway. Four doors. No hints.' : `You shoot out of the pipe and land in a velvet seat. Your show: ${genreLabel}.`);
     at(250, () => playSound('applause'));
     at(1000, () => root.classList.add('intro--iris'));
     at(1720, finish);

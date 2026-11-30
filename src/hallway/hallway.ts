@@ -152,13 +152,19 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
 
   const usher = createGhostSvg({ expression: memory.visits >= 2 ? 'offended' : 'smug', accessory: 'cap', size: 88, rest: true });
   usher.svg.classList.add('ghost--drift', 'usher__ghost');
-  const usherSays = el('p', { className: 'usher__line' }, [el('strong', { text: 'The Usher: ' }), el('span', { text: usherLine(memory, suggestion) })]);
+  const usherText = el('span', { text: usherLine(memory, suggestion) });
+  const usherSays = el('p', { className: 'usher__line' }, [el('strong', { text: 'The Usher: ' }), usherText]);
+  // The reaper's scythe: only shown while the usher is herding someone to a door (decorative).
+  const scythe = svg('svg', { viewBox: '0 0 60 120', class: 'usher__scythe', 'aria-hidden': 'true' }, [
+    svg('path', { d: 'M34 8 L30 116', class: 'usher__scythe-staff' }),
+    svg('path', { d: 'M34 10 C18 4 4 10 0 26 C10 16 22 14 33 18 Z', class: 'usher__scythe-blade' }),
+  ]);
   const usherLink = el('a', { className: 'usher__link', text: `Take me to ${suggestion.route.label}`, attrs: { href: suggestion.route.path } });
 
   const doorList = el('ul', { className: 'doors', attrs: { 'aria-label': 'Four doors, four shows' } }, doors.map((d) => buildDoor(d, open)));
   const secret = secretScene();
 
-  const usherBox = el('div', { className: 'usher' }, [usher.svg, el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]);
+  const usherBox = el('div', { className: 'usher' }, [el('div', { className: 'usher__figure' }, [usher.svg, scythe]), el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]);
   // Eerie at rest, ridiculous when touched: the usher only pulls a face when you engage.
   const wakeUsher = (on: boolean) => () => usher.ghost.setAwake(on);
   usherBox.addEventListener('pointerenter', wakeUsher(true));
@@ -188,20 +194,78 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
   // Skippable at any moment; with motion off it goes straight to the show.
   const mine = doors.find((d) => d.isVisitor);
   const mineBtn = scene.querySelector<HTMLButtonElement>(`.door[data-genre="${mine?.genre ?? ''}"]`);
+  // Followed a link here? You were expecting a page, so you're getting a show:
+  // the hallway holds for a beat, then the usher shoves you through your door.
+  // Typed a lost address yourself? Then you choose: the pipe dumps you in the
+  // hallway and the usher looms like a reaper until you pick a door.
+  const cameByLink = document.referrer !== '';
+  let shoveTimer = 0;
   if (mine && mineBtn && isPlayReady(mine.genre)) {
+    // Warm the play's code during the intro so the hand-off never flashes an empty frame.
+    if (cameByLink) void loadPlay(mine.genre).catch(() => null);
     document.documentElement.dataset.intro = 'on';
     playIntro({
       host: introHost,
       path,
       genreLabel: mine.label,
+      mode: cameByLink ? 'push' : 'pick',
       onDone: () => {
         delete document.documentElement.dataset.intro;
-        void open(mine, mineBtn, false);
+        arrive();
+        if (cameByLink) shoveInto(mine, mineBtn);
+        else herd();
       },
     });
   }
 
+  /** Fade the hallway up out of the dark after the intro irises out. */
+  function arrive(): void {
+    if (isReducedMotion()) return;
+    scene.animate([{ opacity: 0, transform: 'scale(1.06)', filter: 'brightness(0.3)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+  }
+
+  /** Link arrivals: a beat in the hallway, then the usher shoves you through your own door. */
+  function shoveInto(door: DoorInfo, btn: HTMLButtonElement): void {
+    if (isReducedMotion()) {
+      void open(door, btn, false, false);
+      return;
+    }
+    usherBox.classList.add('usher--reaper');
+    btn.classList.add('door--chosen');
+    usher.ghost.setAwake(true);
+    usher.ghost.setExpression('smug');
+    usherText.textContent = 'Oh no you don’t. Now you’re doomed. In you go.';
+    caption(`The usher is waiting in the hallway and steers you to the door for ${door.label}.`, ['The Usher: Oh no you don’t. Now you’re doomed. In you go.']);
+    const ur = usherBox.querySelector('.usher__figure')?.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    if (ur) {
+      const dx = br.left + br.width / 2 - (ur.left + ur.width / 2);
+      const dy = br.top + br.height * 0.4 - (ur.top + ur.height / 2);
+      usherBox.querySelector('.usher__figure')?.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translate(-10px, -4px) rotate(-6deg) scale(1.05, 0.95)', offset: 0.35 },
+          { transform: `translate(${dx * 0.7}px, ${dy * 0.7}px) rotate(10deg)`, offset: 0.8 },
+          { transform: `translate(${dx * 0.62}px, ${dy * 0.62}px) rotate(4deg)` },
+        ],
+        { duration: 900, delay: 700, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' },
+      );
+    }
+    shoveTimer = window.setTimeout(() => void open(door, btn, false, true), 1500);
+  }
+
+  /** Typed arrivals: stop in the hallway; the usher looms like a reaper and points at the doors. */
+  function herd(): void {
+    scene.classList.add('is-choosing');
+    usherBox.classList.add('usher--reaper');
+    usherText.textContent = 'Move along, little lost thing. Pick a door. Any door. They all end badly.';
+    caption('The usher looms in front of the four doors like a reaper with a lantern, and points.', ['The Usher: Move along. Pick a door. Any door. They all end badly.']);
+  }
+
   function showHallway(): void {
+    for (const a of usherBox.querySelector('.usher__figure')?.getAnimations() ?? []) a.cancel();
+    usher.ghost.setAwake(false);
+    usherText.textContent = usherLine(memory, suggestion);
     play?.destroy();
     play = null;
     view.replaceChildren(scene, reviewsWall());
@@ -248,7 +312,11 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
     for (const a of anims) a.cancel();
   }
 
-  async function open(door: DoorInfo, btn: HTMLButtonElement, byUser = true): Promise<void> {
+  async function open(door: DoorInfo, btn: HTMLButtonElement, byUser = true, walk = byUser): Promise<void> {
+    window.clearTimeout(shoveTimer);
+    scene.classList.remove('is-choosing');
+    usherBox.classList.remove('usher--reaper');
+    for (const d of scene.querySelectorAll('.door--chosen')) d.classList.remove('door--chosen');
     lastDoor = btn;
     opened.add(door.genre);
     btn.classList.remove('door--ajar');
@@ -261,7 +329,7 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
       return;
     }
     btn.setAttribute('aria-busy', 'true');
-    const [script] = await Promise.all([loadPlay(door.genre).catch(() => null), byUser ? walkThrough(btn) : Promise.resolve()]);
+    const [script] = await Promise.all([loadPlay(door.genre).catch(() => null), walk ? walkThrough(btn) : Promise.resolve()]);
     btn.removeAttribute('aria-busy');
     stopAmbient?.();
     if (!script) {

@@ -450,3 +450,28 @@
   .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
   .door__frame { width: min(100%, 7.5rem); }
 }
+
+/* ---------- The usher as reaper: herding the lost to a door ---------- */
+.usher__figure { position: relative; flex: none; display: grid; place-items: center; }
+.usher__scythe { position: absolute; z-index: -1; left: -20px; top: -34px; width: 62px; height: auto; opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-out); }
+.usher__scythe-staff { fill: none; stroke: var(--wood-light); stroke-width: 4.5; stroke-linecap: round; }
+.usher__scythe-blade { fill: var(--bone); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--phosphor) 60%, transparent)); stroke: var(--ink-deep); stroke-width: 1.5; }
+.usher--reaper .usher__scythe { opacity: 1; }
+.usher--reaper .usher .ghost-svg, .usher--reaper .ghost-svg { width: 92px; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--phosphor) 55%, transparent)); }
+.usher--reaper .usher__bubble { border-color: var(--phosphor); }
+:root[data-motion='on'] .usher--reaper .usher__figure { animation: reaper-loom 3.6s var(--ease-drift) infinite alternate; }
+:root[data-motion='on'] .usher--reaper .usher__scythe { animation: scythe-point 3.6s var(--ease-drift) infinite alternate; transform-origin: 34px 100%; }
+@keyframes reaper-loom { from { translate: 0 0; } to { translate: 0 -8px; } }
+@keyframes scythe-point { from { rotate: -4deg; } to { rotate: 10deg; } }
+
+/* Doors beckon one after another while you choose (a slow chase of light across the marquees). */
+:root[data-motion='on'] .hallway__scene.is-choosing .doors > li .marquee { animation: door-beckon 3.2s var(--ease-drift) infinite; }
+:root[data-motion='on'] .hallway__scene.is-choosing .doors > li:nth-child(2) .marquee { animation-delay: 0.8s; }
+:root[data-motion='on'] .hallway__scene.is-choosing .doors > li:nth-child(3) .marquee { animation-delay: 1.6s; }
+:root[data-motion='on'] .hallway__scene.is-choosing .doors > li:nth-child(4) .marquee { animation-delay: 2.4s; }
+@keyframes door-beckon {
+  0%, 60%, 100% { filter: none; }
+  20% { filter: brightness(1.45) drop-shadow(0 0 14px color-mix(in srgb, var(--bulb-warm) 70%, transparent)); }
+}
+/* The door you're being shoved through lights up. */
+.door--chosen .marquee { border-color: var(--bulb-warm); box-shadow: 4px 4px 0 var(--ink-deep), 0 0 34px color-mix(in srgb, var(--bulb-warm) 70%, transparent); }

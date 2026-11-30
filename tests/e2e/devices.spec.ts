@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { expectAccessible, watchErrors } from './helpers.ts';
+import { BY_LINK, expectAccessible, watchErrors } from './helpers.ts';
 
 /*
  * Emulated phone (touch, small screen, mobile UA) and an accessibility-tree
@@ -13,7 +13,7 @@ test.describe('phone (emulated iPhone 13, touch only)', () => {
 
   test('intro, then a full show played with taps only', async ({ page }) => {
     const check = watchErrors(page);
-    const res = await page.goto('/lost/on/my/phone');
+    const res = await page.goto('/lost/on/my/phone', BY_LINK);
     expect(res?.status()).toBe(404);
     await expect(page.locator('.house-bar__home')).toBeInViewport();
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
@@ -48,7 +48,7 @@ test.describe('phone (emulated iPhone 13, touch only)', () => {
 
 test('accessibility tree: error heading first, Home link, live captions, labelled choices', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/ghost');
+  await page.goto('/ghost', BY_LINK);
   await page.locator('.play__choices .choice').first().waitFor();
   const firstHeading = await page.evaluate(() => {
     const h = document.querySelector('h1, h2, h3');
