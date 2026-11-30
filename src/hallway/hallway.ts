@@ -27,16 +27,23 @@ function usherLine(memory: Memory, s: Suggestion): string {
 
 function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement) => void): HTMLElement {
   const ready = isPlayReady(door.genre);
-  const name = `${door.label}: ${door.url}${door.isVisitor ? ' (your lost page)' : ''}${ready ? '' : ' (rehearsal in progress)'}`;
-  const bulbs = el('span', { className: 'marquee__bulbs', attrs: { 'aria-hidden': 'true' } });
-  const marquee = el('span', { className: 'marquee', attrs: { 'aria-hidden': 'true' } }, [
-    bulbs,
+  // The button's accessible name comes from its visible content (no aria-label),
+  // so speech-input users can say exactly what they see.
+  const shown = truncatePath(door.url, 28);
+  const urlVisible = el('span', { className: 'marquee__url', text: shown });
+  const urlFull = shown === door.url ? null : el('span', { className: 'visually-hidden', text: door.url });
+  if (urlFull) urlVisible.setAttribute('aria-hidden', 'true');
+  const marquee = el('span', { className: 'marquee' }, [
+    el('span', { className: 'marquee__bulbs', attrs: { 'aria-hidden': 'true' } }),
+    el('span', { className: 'visually-hidden', text: 'Enter ' }),
     el('span', { className: 'marquee__genre', text: door.label }),
-    el('span', { className: 'marquee__url', text: truncatePath(door.url, 28) }),
+    el('span', { className: 'visually-hidden', text: ': ' }),
+    urlVisible,
+    urlFull,
   ]);
   const btn = el('button', {
     className: `door door--${door.genre}${door.isVisitor ? ' door--visitor' : ''}${ready ? '' : ' door--rehearsal'}`,
-    attrs: { type: 'button', 'aria-label': `Enter ${name}`, 'data-genre': door.genre },
+    attrs: { type: 'button', 'data-genre': door.genre },
   }, [
     marquee,
     el('span', { className: 'door__frame', attrs: { 'aria-hidden': 'true' } }, [
@@ -44,8 +51,8 @@ function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement)
       el('span', { className: 'door__window' }),
       el('span', { className: 'door__knob' }),
     ]),
-    el('span', { className: 'door__hint', attrs: { 'aria-hidden': 'true' }, text: ready ? GENRE_INFO[door.genre].hint : 'Rehearsal in progress' }),
-    door.isVisitor ? el('span', { className: 'door__badge', attrs: { 'aria-hidden': 'true' }, text: 'Your page, in lights' }) : null,
+    el('span', { className: 'door__hint', text: ready ? GENRE_INFO[door.genre].hint : 'Rehearsal in progress' }),
+    door.isVisitor ? el('span', { className: 'door__badge', text: 'Your page, in lights' }) : null,
   ]);
   btn.addEventListener('click', () => onOpen(door, btn));
   return el('li', { className: 'doors__item' }, [btn]);

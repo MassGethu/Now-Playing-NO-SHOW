@@ -9,7 +9,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const root = join(import.meta.dirname, '..', 'dist');
-const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
+const port = Number(process.argv[2] ?? process.env.PORT ?? 4404);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 async function resolveFile(pathname) {

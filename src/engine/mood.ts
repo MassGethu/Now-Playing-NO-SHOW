@@ -28,5 +28,6 @@ export function moodWord(mood: number): string {
 
 /** Seats still occupied, out of `total`, for the diegetic meter. */
 export function seatsFilled(mood: number, total: number): number {
-  return Math.max(1, Math.round((clampMood(mood) / MOOD_MAX) * total));
+  // Always at least the Critic; a neutral house is mostly full.
+  return Math.max(1, Math.min(total, Math.round((clampMood(mood) / MOOD_MAX) * total * 1.25)));
 }

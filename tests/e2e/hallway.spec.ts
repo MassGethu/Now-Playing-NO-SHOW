@@ -18,7 +18,7 @@ for (const path of ['/ghost', '/deep/lost/page']) {
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/This page doesn.t exist/);
     await expect(page.locator('#requested-path')).toHaveText(path);
-    const home = page.getByRole('link', { name: 'Home', exact: true });
+    const home = page.locator('.house-bar__home');
     await expect(home).toBeVisible();
     await expect(home).toHaveAttribute('href', '/');
     await expect(page.locator('.error-panel__suggest')).toBeVisible();

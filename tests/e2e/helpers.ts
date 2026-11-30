@@ -5,8 +5,15 @@ import { mkdirSync } from 'node:fs';
 /** Collect console errors, page errors and failed/broken requests. The lost page's own 404 document is expected. */
 export function watchErrors(page: Page): () => void {
   const problems: string[] = [];
+  const lostDocuments = new Set<string>();
   page.on('console', (m) => {
-    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+    if (m.type() !== 'error') return;
+    // Chrome logs the intended 404 of the lost page itself as a console error. That one is the point.
+    if (m.text().startsWith('Failed to load resource') && lostDocuments.has(m.location().url)) return;
+    problems.push(`console: ${m.text()} @ ${m.location().url}`);
+  });
+  page.on('response', (r) => {
+    if (r.request().resourceType() === 'document' && r.status() === 404) lostDocuments.add(r.url());
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText ?? ''}`));

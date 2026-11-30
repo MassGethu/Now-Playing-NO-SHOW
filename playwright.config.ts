@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+const PORT = 4404;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -17,5 +17,5 @@ export default defineConfig({
   // Serves dist/ with real 404 semantics (see scripts/serve-dist.mjs). Build first.
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: `node scripts/serve-dist.mjs ${PORT}`, port: PORT, reuseExistingServer: !process.env.CI },
+    : { command: `node scripts/serve-dist.mjs ${PORT}`, port: PORT, reuseExistingServer: false },
 });

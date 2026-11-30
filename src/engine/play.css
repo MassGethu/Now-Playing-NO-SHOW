@@ -73,7 +73,6 @@
 
 @media (max-width: 560px) {
   .play__choices { grid-template-columns: 1fr; }
-  .stage { aspect-ratio: 4 / 3; }
   .audience__svg { height: 2.6rem; }
 }
 :root[data-motion='off'] .choice, :root[data-motion='off'] .audience__fill, :root[data-motion='off'] .audience__ghost { transition: none; }

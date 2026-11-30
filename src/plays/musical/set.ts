@@ -94,13 +94,13 @@ export const MUSICAL_SET = `
 
 <rect x="0" y="300" width="640" height="60" fill="#12090c"/>
 <rect x="0" y="298" width="640" height="4" fill="#5c3424"/>
-<g transform="translate(36 248)">
+<g transform="translate(62 318)">
   <g data-part="trapdoor" style="${FILL_BOX}transform-origin:0 50%">
     <rect x="0" y="0" width="56" height="8" fill="#5c3424" stroke="#12090c"/>
   </g>
 </g>
-<g transform="translate(40 196) scale(0.48)"><g data-slot="conductor"></g></g>
-<g transform="translate(100 232)">
+<g transform="translate(66 262) scale(0.48)"><g data-slot="conductor"></g></g>
+<g transform="translate(124 272)">
   <g data-part="notes" style="opacity:0;${FILL_BOX}transform-origin:0 100%">
     <path d="M0 0 v-16 l8 -3 v16" stroke="#9dff7a" stroke-width="2" fill="none"/>
     <circle cx="-2" cy="0" r="3" fill="#9dff7a"/><circle cx="6" cy="-3" r="3" fill="#9dff7a"/>
