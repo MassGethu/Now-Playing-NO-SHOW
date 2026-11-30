@@ -29,6 +29,11 @@ export const COOKING_SET = `
     <rect width="27" height="27" fill="#4a1018"/>
     <path d="M0 0h14v27H0zM0 0h27v14H0z" fill="#f1e6d6" opacity="0.14"/>
   </pattern>
+  <g id="ck-television-toque">
+    <path d="M-20 10Q-33 7-29-5Q-26-16-15-13Q-10-28 0-23Q10-28 15-13Q26-16 29-5Q33 7 20 10L19 18H-19Z"
+      fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
+    <path d="M-19 13H19M-13 8v-9M0 8v-14M13 8v-9" fill="none" stroke="#b9ab9a" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
 </defs>
 
 <!-- Canvas, painted floorboards, and two riveted studio flats. -->
@@ -48,8 +53,8 @@ export const COOKING_SET = `
 <g transform="translate(320 70)" text-anchor="middle" font-family="Georgia, serif">
   <path d="M-115-27H115v45l-16 12H-99l-16-12z" fill="#12090c" stroke="#ffd9a0" stroke-width="1.6"/>
   <path d="M-106-20H106v35l-10 7H-96l-10-7z" fill="none" stroke="#ffd9a0" stroke-opacity="0.5"/>
-  <path d="M-98 1l5-5 5 5-5 5zM98 1l5-5 5 5-5 5z" fill="#ff5c61"/>
-  <text y="6" fill="#f1e6d6" font-size="18" letter-spacing="1.8" font-weight="bold">HAUNTED KITCHEN</text>
+  <path d="M-100-12l4-4 4 4-4 4zM92-12l4-4 4 4-4 4z" fill="#ff5c61"/>
+  <text y="6" fill="#f1e6d6" font-size="16" letter-spacing="1.1" font-weight="bold">HAUNTED KITCHEN</text>
   <text y="19" fill="#ffd9a0" font-size="7.5" letter-spacing="1.9">STUDIO B · LIVE</text>
 </g>
 <g transform="translate(486 66)">
@@ -95,15 +100,16 @@ export const COOKING_SET = `
   <g data-part="chef-costume" style="${bottom}">
     <g transform="scale(0.96)"><g data-slot="chef"></g></g>
     <g transform="translate(48 7)">
-      <g data-part="toque" style="${centered}">
-        <path d="M-20 10Q-33 7-29-5Q-26-16-15-13Q-10-28 0-23Q10-28 15-13Q26-16 29-5Q33 7 20 10L19 18H-19Z"
-          fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
-        <path d="M-19 13H19M-13 8v-9M0 8v-14M13 8v-9" fill="none" stroke="#b9ab9a" stroke-width="1.5" stroke-linecap="round"/>
+      <g data-part="toque-on-chef">
+        <use href="#ck-television-toque"/>
       </g>
     </g>
   </g>
 </g>
 <g transform="translate(467 150) scale(0.76)"><g data-slot="taster"></g></g>
+<g transform="translate(311 124)">
+  <g data-part="toque" style="${hidden}"><use href="#ck-television-toque"/></g>
+</g>
 
 <!-- Oven body, inner lamp and hinged glass. -->
 <g transform="translate(66 216)">
@@ -153,7 +159,7 @@ export const COOKING_SET = `
     <rect x="-12" y="3" width="24" height="13" fill="#12090c"/>
     <text y="13" fill="#f1e6d6">&lt;p&gt;</text>
   </g>
-  <g transform="translate(197 0)">
+  <g transform="translate(190 0)">
     <rect x="-27" y="-5" width="54" height="29" rx="4" fill="#5c3424" stroke="#b9ab9a"/>
     <path d="M-25-6h50v5h-50z" fill="#ffd9a0"/>
     <rect x="-24" y="5" width="48" height="13" fill="#12090c"/>
@@ -173,7 +179,7 @@ export const COOKING_SET = `
     <path d="M-13 3Q0 10 13 3" fill="none" stroke="#ffd9a0" stroke-opacity="0.8"/>
   </g>
 </g>
-<g transform="translate(432 162) rotate(11)" data-recipe-card="">
+<g transform="translate(432 162) rotate(11)">
   <path d="M-15-17h30v34h-30z" fill="#f1e6d6" stroke="#12090c" stroke-width="1.5"/>
   <text x="0" y="-6" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="#12090c">RECIPE</text>
   <path d="M-10-2H10" stroke="#5c3424" stroke-width="1"/>
