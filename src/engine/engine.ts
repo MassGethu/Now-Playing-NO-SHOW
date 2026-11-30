@@ -231,6 +231,9 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     await perform(act.animation);
     busy = false;
     renderChoices(act);
+    // Deal the new act's cue cards in (decorative; CSS ignores it with motion off).
+    choicesBox.classList.add('is-dealing');
+    window.setTimeout(() => choicesBox.classList.remove('is-dealing'), 700);
     if (i > 0 || ctx.focusOnStart !== false) heading.focus({ preventScroll: true });
   }
 
