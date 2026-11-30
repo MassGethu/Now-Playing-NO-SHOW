@@ -248,3 +248,28 @@
   .play__marquee { padding: var(--space-1) var(--space-3); }
 }
 :root[data-motion='off'] .choice, :root[data-motion='off'] .audience__fill, :root[data-motion='off'] .audience__bob { transition: none; }
+
+/* ---------- House curtain (between acts) and curtain calls ---------- */
+.proscenium__main {
+  position: absolute; z-index: 2; top: 0; bottom: 0; width: 51%; pointer-events: none;
+  background: var(--velvet-v) 0 0 / 64px 100%, var(--curtain-deep);
+  box-shadow: inset 0 -30px 40px var(--ink-deep);
+}
+.proscenium__main--left { left: 0; transform: translateX(-101%); box-shadow: inset -18px 0 24px var(--ink-deep), inset 0 -30px 40px var(--ink-deep); }
+.proscenium__main--right { right: 0; transform: translateX(101%); box-shadow: inset 18px 0 24px var(--ink-deep), inset 0 -30px 40px var(--ink-deep); }
+.proscenium__card {
+  position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0;
+  font: 700 clamp(1.6rem, 1rem + 4cqi, 3.4rem) / 1 var(--font-display); text-transform: uppercase; letter-spacing: 0.24em;
+  color: var(--bulb-warm); text-shadow: 0 0 18px color-mix(in srgb, var(--bulb-warm) 55%, transparent), 3px 3px 0 var(--ink-deep);
+}
+.callfx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.callfx__bit { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 50% 50% 40% 40%; }
+.callfx--ovation .callfx__bit { background: var(--curtain-red); box-shadow: 0 0 6px color-mix(in srgb, var(--bulb-warm) 50%, transparent); }
+.callfx--ovation .callfx__bit:nth-child(3n) { background: var(--bulb-warm); width: 8px; height: 8px; border-radius: 2px; }
+.callfx--riot .callfx__bit { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--bone) 0 2px, var(--curtain-red) 3px); }
+.callfx__word {
+  width: auto; height: auto; background: none !important; box-shadow: none !important;
+  font: 700 var(--step-1) / 1 var(--font-display); letter-spacing: 0.1em; color: var(--bulb-warm);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--bulb-warm) 60%, transparent);
+}
+.callfx--empty .callfx__word { top: 60%; color: var(--phosphor); font-size: var(--step-2); }

@@ -62,6 +62,12 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
   const panel = el('div', { className: 'play__panel' }, [dialogue, choicesBox]);
   const decor = (className: string) => el('div', { className, attrs: { 'aria-hidden': 'true' } });
 
+  // The house curtain: two velvet panels that close between acts and part again.
+  const mainLeft = decor('proscenium__main proscenium__main--left');
+  const mainRight = decor('proscenium__main proscenium__main--right');
+  const curtainCard = el('div', { className: 'proscenium__card', attrs: { 'aria-hidden': 'true' } });
+  let curtainAnims: Animation[] = [];
+
   // A real house: proscenium arch framing the set, the audience in front of it,
   // and the stage manager's prompt desk at the side.
   const proscenium = el('div', { className: 'proscenium' }, [
@@ -71,6 +77,9 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
       decor('proscenium__valance'),
       decor('proscenium__drape proscenium__drape--left'),
       decor('proscenium__drape proscenium__drape--right'),
+      mainLeft,
+      mainRight,
+      curtainCard,
     ]),
     decor('proscenium__apron'),
   ]);
@@ -94,7 +103,74 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
   host.replaceChildren(root);
   audience.update(mood);
 
-  skipBtn.addEventListener('click', () => stage.skip());
+  skipBtn.addEventListener('click', () => {
+    stage.skip();
+    for (const a of curtainAnims) a.finish();
+  });
+
+  const theatre = root.querySelector<HTMLElement>('.play__theatre');
+
+  /** Close the house curtain, show an act card, part it again (≈2 s). Instant with motion off. */
+  async function houseCurtain(label: string, startClosed = false): Promise<void> {
+    if (isReducedMotion()) return;
+    curtainCard.textContent = label;
+    const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const shut = [{ transform: 'translateX(0)' }];
+    const run = async (anims: Animation[]) => {
+      curtainAnims = anims;
+      await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+    };
+    // Act I starts with the curtain already down; later acts close it first.
+    const close = startClosed ? 1 : 650;
+    await run([
+      mainLeft.animate([{ transform: 'translateX(-101%)' }, ...shut], { duration: close, easing: ease, fill: 'forwards' }),
+      mainRight.animate([{ transform: 'translateX(101%)' }, ...shut], { duration: close, easing: ease, fill: 'forwards' }),
+    ]);
+    await run([curtainCard.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 1, transform: 'scale(1)', offset: 0.75 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 900, easing: 'ease-out' })]);
+    playSound('creak');
+    await run([
+      mainLeft.animate([...shut, { transform: 'translateX(-101%)' }], { duration: 850, easing: ease, fill: 'forwards' }),
+      mainRight.animate([...shut, { transform: 'translateX(101%)' }], { duration: 850, easing: ease, fill: 'forwards' }),
+    ]);
+    curtainAnims = [];
+  }
+
+  /** The curtain call: a big, ending-specific finale over the house. Decorative; captions carry the meaning. */
+  function curtainCall(id: EndingId): void {
+    if (isReducedMotion() || !theatre) return;
+    const layer = el('div', { className: `callfx callfx--${id}`, attrs: { 'aria-hidden': 'true' } });
+    theatre.append(layer);
+    const anims: Animation[] = [];
+    const h = theatre.clientHeight;
+    const n = id === 'empty' ? 1 : 34;
+    for (let k = 0; k < n; k++) {
+      const p = el('span', { className: 'callfx__bit' });
+      layer.append(p);
+      const x = 4 + Math.random() * 92;
+      const drift = (Math.random() - 0.5) * 120;
+      const delay = Math.random() * 1400;
+      p.style.left = `${x}%`;
+      if (id === 'ovation') {
+        p.textContent = k % 5 === 0 ? 'BRAVO' : '';
+        if (k % 5 === 0) p.classList.add('callfx__word');
+        anims.push(p.animate([{ transform: 'translate(0, -40px) rotate(0)', opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${drift}px, ${h * 1.05}px) rotate(${Math.random() * 720}deg)`, opacity: 0.9 }], { duration: 2600 + Math.random() * 1200, delay, easing: 'cubic-bezier(0.3, 0, 0.7, 1)', fill: 'forwards' }));
+      } else if (id === 'riot') {
+        p.style.top = '100%';
+        anims.push(p.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: `translate(${drift}px, -${h * 0.7}px) scale(0.8)`, offset: 0.55 }, { transform: `translate(${drift * 1.3}px, -${h * 0.48}px) scale(1.8, 0.5)`, opacity: 0.9 }], { duration: 1300, delay: delay * 1.6, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fill: 'forwards' }));
+      } else {
+        p.textContent = 'z';
+        p.classList.add('callfx__word');
+        p.style.left = '50%';
+        anims.push(p.animate([{ transform: 'translate(0, 0)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(30px, -${h * 0.6}px)`, opacity: 0 }], { duration: 3800, iterations: 2, easing: 'ease-out' }));
+      }
+    }
+    if (id === 'ovation') {
+      anims.push(mainLeft.animate([{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)', offset: 0.4 }, { transform: 'translateX(0)', offset: 0.6 }, { transform: 'translateX(-101%)' }], { duration: 2400, delay: 2200, easing: 'ease-in-out' }));
+      anims.push(mainRight.animate([{ transform: 'translateX(101%)' }, { transform: 'translateX(0)', offset: 0.4 }, { transform: 'translateX(0)', offset: 0.6 }, { transform: 'translateX(101%)' }], { duration: 2400, delay: 2200, easing: 'ease-in-out' }));
+      audience.react('applause');
+    }
+    void Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => window.setTimeout(() => layer.remove(), 1500));
+  }
   exitBtn.addEventListener('click', () => ctx.onExit());
 
   function renderLines(lines: Line[]): string[] {
@@ -151,6 +227,7 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     caption(t(act.setting), spoken);
     choicesBox.replaceChildren();
     busy = true;
+    await houseCurtain(`Act ${['I', 'II', 'III'][i] ?? i + 1}`, i === 0);
     await perform(act.animation);
     busy = false;
     renderChoices(act);
@@ -195,6 +272,7 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     await perform(ending.animation);
     busy = false;
     audience.react(ending.audience);
+    curtainCall(id);
     ctx.onEnding?.(id);
 
     const usher = el('p', { className: 'line line--usher' }, [
