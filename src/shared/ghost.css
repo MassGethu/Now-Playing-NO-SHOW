@@ -6,3 +6,17 @@
   to { transform: translateY(-6px) scale(0.98, 1.03); }
 }
 /* Reduced motion is handled globally in base.css (data-motion attribute, OS fallback). */
+
+/* ---------- At rest: eerie. Awake: ridiculous. ---------- */
+.ghost__hollow { opacity: 0; }
+.ghost__face, .ghost__acc, .ghost__hollow { transition: opacity 220ms var(--ease-out); }
+.ghost--rest .ghost__hollow { opacity: 1; }
+.ghost--rest .ghost__face, .ghost--rest .ghost__acc { opacity: 0; }
+.ghost--rest .ghost__sheet { fill-opacity: 0.4; }
+.ghost--rest { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--phosphor) 45%, transparent)); animation: ghost-flicker 7.3s steps(1, end) infinite; }
+@keyframes ghost-flicker {
+  0%, 100% { opacity: 0.92; }
+  31% { opacity: 0.7; } 32% { opacity: 0.9; }
+  58% { opacity: 0.55; } 59% { opacity: 0.85; } 61% { opacity: 0.62; } 62% { opacity: 0.9; }
+  86% { opacity: 0.75; }
+}

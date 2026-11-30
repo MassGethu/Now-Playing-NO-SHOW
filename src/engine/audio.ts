@@ -5,7 +5,7 @@ import { isBoolean, readJson, writeJson } from './storage.ts';
  * until the visitor turns sound on with the visible toggle. All sounds are
  * synthesised with the Web Audio API, so there are no audio files to fetch.
  */
-export const SOUNDS = ['applause', 'boo', 'laugh', 'gasp', 'sting', 'thud', 'chord', 'buzz', 'bell', 'click'] as const;
+export const SOUNDS = ['applause', 'boo', 'laugh', 'gasp', 'sting', 'thud', 'chord', 'buzz', 'bell', 'click', 'creak', 'distant-applause'] as const;
 export type SoundKey = (typeof SOUNDS)[number];
 
 let ctx: AudioContext | null = null;
@@ -32,6 +32,8 @@ export function setSound(on: boolean): void {
     }
   }
   if (ctx) void (enabled ? ctx.resume() : ctx.suspend()).catch(() => undefined);
+  if (enabled) startRoomTone();
+  else stopRoomTone();
   for (const fn of listeners) fn(enabled);
 }
 
@@ -76,6 +78,45 @@ function noise(start: number, dur: number, gain: number, bursts = 1): void {
   src.start(ctx.currentTime + start);
 }
 
+/** Room tone: a very quiet, low, looping rumble of an empty theatre. Only while sound is on. */
+let roomTone: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+
+function startRoomTone(): void {
+  if (!ctx || roomTone) return;
+  const len = ctx.sampleRate * 3;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    // Brown noise, faded at the loop seam.
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    const edge = Math.min(1, i / 2000, (len - i) / 2000);
+    data[i] = last * 3.5 * edge;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 220;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 2);
+  src.connect(filter).connect(gain).connect(ctx.destination);
+  src.start();
+  roomTone = { src, gain };
+}
+
+function stopRoomTone(): void {
+  if (!roomTone) return;
+  try {
+    roomTone.src.stop();
+  } catch {
+    // already stopped
+  }
+  roomTone = null;
+}
+
 export function play(sound: SoundKey): void {
   if (!enabled || !ctx) return;
   switch (sound) {
@@ -89,5 +130,7 @@ export function play(sound: SoundKey): void {
     case 'buzz': tone(110, 0, 0.5, 'square', 0.04); break;
     case 'bell': tone(880, 0, 1.0, 'sine', 0.08); tone(1320, 0, 0.6, 'sine', 0.03); break;
     case 'click': tone(1200, 0, 0.04, 'square', 0.03); break;
+    case 'creak': tone(190, 0, 0.9, 'sawtooth', 0.025, 120); tone(230, 0.35, 0.6, 'sawtooth', 0.015, 160); break;
+    case 'distant-applause': noise(0, 2.4, 0.05, 18); break;
   }
 }

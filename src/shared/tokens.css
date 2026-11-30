@@ -21,6 +21,7 @@
   --phosphor-dim: #4f8a3c;      /* decorative ghost glow */
   --wood: #3a2018;              /* doors, stage boards, decorative only */
   --wood-light: #5c3424;        /* door panels, decorative only */
+  --paper-aged: #241814;        /* aged playbill in dim light (shade of bone over ink) */
 
   /* Semantic roles */
   --bg: var(--ink-black);
@@ -32,9 +33,9 @@
   --focus: var(--phosphor);
   --on-accent: var(--ink-black);
   --on-live: var(--ink-black);
-  --paper: var(--bone);            /* playbill card */
-  --paper-ink: var(--ink-black);   /* text on paper */
-  --paper-accent: var(--curtain-shadow); /* red-ish text/links on paper (AA) */
+  --paper: var(--paper-aged);      /* playbill + usher bubble: aged paper, dimly lit */
+  --paper-ink: var(--bone);        /* text on paper */
+  --paper-accent: var(--bulb-warm); /* links on paper (AA) */
 
   /* Type: system stacks only. No downloaded fonts, so no layout shift. */
   --font-display: 'Rockwell', 'Rockwell Nova', 'Copperplate', 'Bodoni 72', 'Didot', 'Georgia', serif;

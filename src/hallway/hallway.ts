@@ -10,6 +10,7 @@ import { svg } from '../shared/svg.ts';
 import { startAmbient } from './ambient.ts';
 import { assignDoors, GENRE_INFO, GENRES, type DoorInfo } from './doors.ts';
 import { keyhole } from './keyholes.ts';
+import { loneSeat, portrait, shiftTagline, startIdleWatch } from './uncanny.ts';
 import { ghostLightFound, markGhostLightFound, seatLabels, type Memory } from './memory.ts';
 import { isPlayReady, loadPlay } from './registry.ts';
 import type { Suggestion } from './suggest.ts';
@@ -38,6 +39,7 @@ function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement)
   if (urlFull) urlVisible.setAttribute('aria-hidden', 'true');
   const marquee = el('span', { className: 'marquee' }, [
     el('span', { className: 'marquee__bulbs', attrs: { 'aria-hidden': 'true' } }),
+    door.isVisitor ? el('span', { className: 'door__badge', text: 'Your page, in lights' }) : null,
     el('span', { className: 'visually-hidden', text: 'Enter ' }),
     el('span', { className: 'marquee__genre', text: door.label }),
     el('span', { className: 'visually-hidden', text: ': ' }),
@@ -59,10 +61,12 @@ function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement)
       el('span', { className: 'door__spill' }),
     ]),
     el('span', { className: 'door__hint', text: ready ? GENRE_INFO[door.genre].hint : 'Rehearsal in progress' }),
-    door.isVisitor ? el('span', { className: 'door__badge', text: 'Your page, in lights' }) : null,
   ]);
   btn.addEventListener('click', () => onOpen(door, btn));
-  return el('li', { className: 'doors__item' }, [btn]);
+  return el('li', { className: `doors__item${door.isVisitor ? ' doors__item--visitor' : ''}` }, [
+    door.isVisitor ? el('span', { className: 'spotlight', attrs: { 'aria-hidden': 'true' } }, [el('span', { className: 'motes' })]) : null,
+    btn,
+  ]);
 }
 
 function ghostLight(onToggle: (btn: HTMLButtonElement) => void): HTMLElement {
@@ -82,7 +86,7 @@ function ghostLight(onToggle: (btn: HTMLButtonElement) => void): HTMLElement {
 function secretScene(): HTMLElement {
   const stage = svg('svg', { viewBox: '0 0 320 140', class: 'secret__svg', role: 'img', 'aria-label': 'Three glowing ghosts waltz slowly in the dark. One bows.' });
   ['a', 'b', 'c'].forEach((k, i) => {
-    const { ghost } = createGhostSvg({ tone: 'phosphor', expression: i === 1 ? 'smug' : 'asleep' });
+    const { ghost } = createGhostSvg({ tone: 'phosphor', expression: i === 1 ? 'smug' : 'asleep', rest: true });
     const g = svg('g', { transform: `translate(${40 + i * 90} 10) scale(0.85)`, class: `secret__ghost secret__ghost--${k}` });
     g.append(ghost.el);
     stage.append(g);
@@ -170,7 +174,7 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
   let lastDoor: HTMLButtonElement | null = null;
   let stopAmbient: (() => void) | null = null;
 
-  const usher = createGhostSvg({ expression: memory.visits >= 2 ? 'offended' : 'neutral', accessory: 'cap', size: 88 });
+  const usher = createGhostSvg({ expression: memory.visits >= 2 ? 'offended' : 'smug', accessory: 'cap', size: 88, rest: true });
   usher.svg.classList.add('ghost--drift', 'usher__ghost');
   const usherSays = el('p', { className: 'usher__line' }, [el('strong', { text: 'The Usher: ' }), el('span', { text: usherLine(memory, suggestion) })]);
   const usherLink = el('a', { className: 'usher__link', text: `Take me to ${suggestion.route.label}`, attrs: { href: suggestion.route.path } });
@@ -178,11 +182,23 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
   const doorList = el('ul', { className: 'doors', attrs: { 'aria-label': 'Four doors, four shows' } }, doors.map((d) => buildDoor(d, open)));
   const secret = secretScene();
 
+  const usherBox = el('div', { className: 'usher' }, [usher.svg, el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]);
+  // Eerie at rest, ridiculous when touched: the usher only pulls a face when you engage.
+  const wakeUsher = (on: boolean) => () => usher.ghost.setAwake(on);
+  usherBox.addEventListener('pointerenter', wakeUsher(true));
+  usherBox.addEventListener('pointerleave', wakeUsher(false));
+  usherBox.addEventListener('focusin', wakeUsher(true));
+  usherBox.addEventListener('focusout', wakeUsher(false));
+  const painting = portrait();
+  const opened = new Set<string>();
+
   scene.append(
+    el('div', { className: 'hallway__fog', attrs: { 'aria-hidden': 'true' } }, [el('span'), el('span')]),
+    painting.el,
     el('div', { className: 'hallway__gallery', attrs: { 'aria-hidden': 'true' } }),
-    el('div', { className: 'usher' }, [usher.svg, el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]),
+    usherBox,
     doorList,
-    el('div', { className: 'hallway__end' }, [ghostLight(toggleLight), el('span', { className: 'exit-sign', attrs: { 'aria-hidden': 'true' }, text: 'EXIT' })]),
+    el('div', { className: 'hallway__end' }, [loneSeat(), ghostLight(toggleLight), el('span', { className: 'exit-sign', attrs: { 'aria-hidden': 'true' }, text: 'EXIT' })]),
     el('div', { className: 'hallway__footlights', attrs: { 'aria-hidden': 'true' } }),
     secret,
   );
@@ -190,6 +206,8 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
   host.append(view);
   stopAmbient = startAmbient(scene);
   curtainRise(scene);
+  startIdleWatch();
+  shiftTagline();
 
   function showHallway(): void {
     play?.destroy();
@@ -197,12 +215,17 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
     view.replaceChildren(scene, reviewsWall());
     stopAmbient?.();
     stopAmbient = startAmbient(scene);
+    // A door you never opened is now ajar. Nobody will mention it.
+    const unopened = Array.from(scene.querySelectorAll<HTMLElement>('.door')).filter((d) => !opened.has(d.dataset.genre ?? '') && !d.classList.contains('door--ajar'));
+    unopened[Math.floor(Math.random() * unopened.length)]?.classList.add('door--ajar');
     caption('You are back in the hallway. The doors creak politely.');
     lastDoor?.focus();
   }
 
   async function open(door: DoorInfo, btn: HTMLButtonElement): Promise<void> {
     lastDoor = btn;
+    opened.add(door.genre);
+    btn.classList.remove('door--ajar');
     playSound('click');
     if (!isPlayReady(door.genre)) {
       stopAmbient?.();

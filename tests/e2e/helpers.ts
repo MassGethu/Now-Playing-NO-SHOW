@@ -37,5 +37,6 @@ export async function shoot(page: Page, name: string): Promise<void> {
 
 export const WIDTHS = [
   { label: '360', width: 360, height: 780 },
+  { label: '1024', width: 1024, height: 768 },
   { label: '1280', width: 1280, height: 800 },
 ] as const;

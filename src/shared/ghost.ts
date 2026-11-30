@@ -11,6 +11,12 @@ export interface GhostOptions {
   /** Sheet colour token. Defaults to bone. */
   tone?: 'bone' | 'phosphor' | 'dim';
   title?: string;
+  /**
+   * Start "at rest": translucent sheet, faint phosphor glow, slow flicker and
+   * hollow dark eyes. The cartoon face and accessory only appear while awake
+   * (setAwake(true)), i.e. during reactions and gags. Default false.
+   */
+  rest?: boolean;
 }
 
 const TONE: Record<NonNullable<GhostOptions['tone']>, string> = {
@@ -62,6 +68,16 @@ function face(expr: Expression): SVGElement[] {
   }
 }
 
+/** Hollow eyes for a ghost at rest: dark, slightly drooping sockets, no mouth. */
+function hollow(): SVGElement[] {
+  const socket = { fill: 'var(--ink-deep)' };
+  return [
+    svg('path', { d: 'M29 44 Q37 36 45 44 Q45 56 37 58 Q29 56 29 44 Z', ...socket }),
+    svg('path', { d: 'M55 44 Q63 36 71 44 Q71 56 63 58 Q55 56 55 44 Z', ...socket }),
+    svg('path', { d: 'M44 74 Q50 70 56 74', fill: 'none', stroke: 'var(--ink-deep)', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.6 }),
+  ];
+}
+
 function accessory(kind: NonNullable<GhostOptions['accessory']>): SVGElement[] {
   const red = 'var(--curtain-red)';
   const ink = 'var(--ink-black)';
@@ -81,6 +97,9 @@ export interface GhostHandle {
   el: SVGGElement;
   setExpression(expr: Expression): void;
   readonly expression: Expression;
+  /** Wake (cartoon face + accessory) or return to rest (hollow eyes). */
+  setAwake(awake: boolean): void;
+  readonly awake: boolean;
 }
 
 /**
@@ -93,8 +112,11 @@ export function createGhost(opts: GhostOptions = {}): GhostHandle {
   const body = svg('g', { class: 'ghost__body' });
   const sheet = svg('path', { d: SHEET, fill: TONE[opts.tone ?? 'bone'], class: 'ghost__sheet' });
   const faceGroup = svg('g', { class: 'ghost__face' }, face(current));
-  body.append(sheet, faceGroup, ...accessory(opts.accessory ?? 'none'));
-  const el = svg('g', { class: 'ghost', 'data-expression': current }, [body]);
+  const hollowGroup = svg('g', { class: 'ghost__hollow' }, hollow());
+  const accGroup = svg('g', { class: 'ghost__acc' }, accessory(opts.accessory ?? 'none'));
+  body.append(sheet, hollowGroup, faceGroup, accGroup);
+  let awake = !opts.rest;
+  const el = svg('g', { class: awake ? 'ghost' : 'ghost ghost--rest', 'data-expression': current }, [body]);
   if (opts.title) {
     const t = svg('title');
     t.textContent = opts.title;
@@ -103,6 +125,11 @@ export function createGhost(opts: GhostOptions = {}): GhostHandle {
   return {
     el,
     get expression() { return current; },
+    get awake() { return awake; },
+    setAwake(next) {
+      awake = next;
+      el.classList.toggle('ghost--rest', !next);
+    },
     setExpression(expr) {
       if (expr === current) return;
       current = expr;

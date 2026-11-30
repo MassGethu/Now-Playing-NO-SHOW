@@ -16,6 +16,7 @@ export class Stage {
   private timers: number[] = [];
   private pendingFaces: (() => void)[] = [];
   private finishCurrent: (() => void) | null = null;
+  private restTimer = 0;
 
   constructor(private readonly script: PlayScript) {
     this.svg = parseTrustedSvg(script.set.markup, script.set.viewBox);
@@ -26,7 +27,8 @@ export class Stage {
     for (const [id, member] of Object.entries(script.cast)) {
       const slot = this.svg.querySelector(`[data-slot="${id}"]`);
       if (!slot) continue;
-      const ghost = createGhost({ expression: member.expression, accessory: member.accessory, tone: member.tone });
+      // Cast rests (hollow-eyed, translucent) until a gag wakes them.
+      const ghost = createGhost({ expression: member.expression, accessory: member.accessory, tone: member.tone, rest: true });
       ghost.el.dataset.ghost = id;
       slot.append(ghost.el);
       this.ghosts.set(id, ghost);
@@ -54,6 +56,8 @@ export class Stage {
     const anim = this.script.animations[key];
     if (!anim) return Promise.resolve();
     this.skip();
+    window.clearTimeout(this.restTimer);
+    for (const g of this.ghosts.values()) g.setAwake(true);
     if (anim.sound) playSound(anim.sound);
 
     for (const step of anim.steps) {
@@ -78,6 +82,10 @@ export class Stage {
     return new Promise<void>((resolve) => {
       const done = () => {
         this.finishCurrent = null;
+        // Hold the punchline face a beat, then sink back to rest.
+        this.restTimer = window.setTimeout(() => {
+          for (const g of this.ghosts.values()) g.setAwake(false);
+        }, isReducedMotion() ? 4000 : 1600);
         resolve();
       };
       this.finishCurrent = done;

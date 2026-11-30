@@ -33,13 +33,14 @@
 
     <main id="main" class="theatre">
       <div class="theatre__valance" aria-hidden="true"></div>
-      <div class="theatre__curtain theatre__curtain--left" aria-hidden="true"></div>
-      <div class="theatre__curtain theatre__curtain--right" aria-hidden="true"></div>
+      <div class="theatre__curtain theatre__curtain--left" aria-hidden="true"><span class="theatre__bulge"></span></div>
+      <div class="theatre__curtain theatre__curtain--right" aria-hidden="true"><span class="theatre__bulge"></span></div>
 
       <div class="theatre__house">
         <section class="playbill error-panel" aria-labelledby="error-title">
           <p class="playbill__band" aria-hidden="true"><span>Playbill</span><span>No. 404</span></p>
           <p class="playbill__presents" aria-hidden="true">The Ghost Light Theatre regrets to announce</p>
+          <p class="playbill__tagline" aria-hidden="true">Tonight: a page that <span id="tagline-word">doesn’t exist</span>.</p>
           <p class="playbill__code error-panel__code" aria-hidden="true">404</p>
           <h1 id="error-title" class="playbill__title" tabindex="-1">This page doesn’t exist.</h1>
           <p class="playbill__explain error-panel__explain">

@@ -17,7 +17,7 @@ const DIM = '#b9ab9a';
 function tinyGhost(x: number, y: number, scale: number, cls: string, accessory?: 'top-hat' | 'wig' | 'mask' | 'chef-hat'): SVGGElement {
   const g = svg('g', { transform: `translate(${x} ${y}) scale(${scale})` });
   const inner = svg('g', { class: cls });
-  inner.append(createGhost({ expression: 'smug', accessory }).el);
+  inner.append(createGhost({ expression: 'smug', accessory, rest: true }).el);
   g.append(inner);
   return g;
 }
