@@ -1,0 +1,34 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+/** Collect console errors, page errors and failed/broken requests. The lost page's own 404 document is expected. */
+export function watchErrors(page: Page): () => void {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.request().resourceType() !== 'document') problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  return () => expect(problems, problems.join('\n')).toEqual([]);
+}
+
+/** axe scan; fails on serious or critical violations. */
+export async function expectAccessible(page: Page, label: string): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(bad.map((v) => `${label}: ${v.id} — ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`)).toEqual([]);
+}
+
+export async function shoot(page: Page, name: string): Promise<void> {
+  mkdirSync('qa-screenshots', { recursive: true });
+  await page.screenshot({ path: `qa-screenshots/${name}.png`, fullPage: true });
+}
+
+export const WIDTHS = [
+  { label: '360', width: 360, height: 780 },
+  { label: '1280', width: 1280, height: 800 },
+] as const;
