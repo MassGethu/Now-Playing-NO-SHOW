@@ -7,6 +7,7 @@ Mandatory hackathon disclosure (containment gate 4). **Log every AI tool and thi
 | Date (IST) | Tool | Who / where | What it did |
 |---|---|---|---|
 | 2026-11-30 | Claude Code (Anthropic, Claude Opus 5.5) | Phase 0 lead agent | Scaffolded the Vite + TypeScript site, wrote the engine, shared tokens/ghost component, hallway, The Musical, verification pipeline and docs, under human direction and review. |
+| 2026-11-30 | Codex (OpenAI) | worker: play/courtroom | Wrote The Courtroom Drama script, authored its SVG set and animation cues, and tested the play in Chromium. |
 
 ## Third-party assets
 
