@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About · Now Playing: No Show</title>
+    <meta name="theme-color" content="#12090c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site">
+      <nav class="site-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/programme/">Programme</a>
+        <a href="/about/" aria-current="page">About</a>
+        <a href="/credits/">Credits</a>
+      </nav>
+      <main id="main">
+        <h1>About the Ghost Light Theatre</h1>
+        <div class="site-card">
+          <h2>The premise</h2>
+          <p>Real theatres leave a single bulb, the ghost light, burning on an empty stage overnight. Folklore says it lets the ghosts have their turn in the spotlight. Here, every missing page is their cue.</p>
+          <p>You play the stage manager: hand props, call cues and give directions to a cast of incompetent ghost actors, while a ghost audience decides how it ends.</p>
+        </div>
+        <div class="site-card">
+          <h2>How the 404 works</h2>
+          <p>This is a static site. The experience is built to <code>404.html</code> at the publish root, and the host serves it with a real HTTP 404 status for any address that has no file. There is no single-page-app rewrite, so <code>/ghost</code> and <code>/deep/lost/page</code> both return 404, not 200.</p>
+          <p>Sound is off until you turn it on. Motion follows your system setting and can be switched off on the page. The Home button is always visible.</p>
+        </div>
+      </main>
+      <p class="site-foot">The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: Haunted).</p>
+    </div>
+    <script type="module" src="/src/site/site.ts"></script>
+  </body>
+</html>

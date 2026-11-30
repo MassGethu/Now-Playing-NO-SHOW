@@ -1,0 +1,9 @@
+# Static publish. Netlify serves dist/404.html with HTTP 404 for any path that
+# has no file. Do NOT add a "/* /index.html 200" rewrite: it would turn every
+# missing page into a 200 and fail the hackathon's containment gate.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
