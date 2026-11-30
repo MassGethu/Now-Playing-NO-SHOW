@@ -1,5 +1,6 @@
 import { play as playSound } from '../engine/audio.ts';
 import { caption } from '../engine/captions.ts';
+import { isReducedMotion } from '../engine/motion.ts';
 import { mountPlay, type PlayHandle } from '../engine/engine.ts';
 import { allReviews } from '../engine/reviews.ts';
 import { el, truncatePath } from '../engine/text.ts';
@@ -211,6 +212,40 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
     unopened[Math.floor(Math.random() * unopened.length)]?.classList.add('door--ajar');
     caption('You are back in the hallway. The doors creak politely.');
     lastDoor?.focus();
+    if (!isReducedMotion()) {
+      // Pull back out of the dark, as if stepping out of the auditorium.
+      scene.animate(
+        [{ transform: 'scale(1.12)', opacity: 0, filter: 'brightness(0.2)' }, { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }],
+        { duration: 700, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      );
+    }
+  }
+
+  /** Walk through a door: it swings wide, light floods out, the hallway pushes in and goes dark. */
+  async function walkThrough(btn: HTMLButtonElement): Promise<void> {
+    if (isReducedMotion() || !scene.isConnected) return;
+    const leaf = btn.querySelector<HTMLElement>('.door__leaf');
+    const spill = btn.querySelector<HTMLElement>('.door__spill');
+    const sr = scene.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    const ox = ((br.left + br.width / 2 - sr.left) / sr.width) * 100;
+    const oy = ((br.top + br.height * 0.6 - sr.top) / sr.height) * 100;
+    playSound('creak');
+    const anims: Animation[] = [];
+    if (leaf) anims.push(leaf.animate([{ transform: 'perspective(500px) rotateY(-34deg)' }, { transform: 'perspective(500px) rotateY(-96deg)' }], { duration: 450, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' }));
+    if (spill) anims.push(spill.animate([{ opacity: 0.7, transform: 'scaleY(1)' }, { opacity: 1, transform: 'scaleY(3)' }], { duration: 450, fill: 'forwards' }));
+    anims.push(
+      scene.animate(
+        [
+          { transformOrigin: `${ox}% ${oy}%`, transform: 'scale(1)', filter: 'brightness(1)' },
+          { transformOrigin: `${ox}% ${oy}%`, transform: 'scale(1.06)', filter: 'brightness(1.15)', offset: 0.45 },
+          { transformOrigin: `${ox}% ${oy}%`, transform: 'scale(2.6)', filter: 'brightness(0)' },
+        ],
+        { duration: 820, easing: 'cubic-bezier(0.7, 0, 0.84, 0)' },
+      ),
+    );
+    await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+    for (const a of anims) a.cancel();
   }
 
   async function open(door: DoorInfo, btn: HTMLButtonElement, byUser = true): Promise<void> {
@@ -226,7 +261,7 @@ export function mountHallway({ host, introHost, path, memory, suggestion }: Hall
       return;
     }
     btn.setAttribute('aria-busy', 'true');
-    const script = await loadPlay(door.genre).catch(() => null);
+    const [script] = await Promise.all([loadPlay(door.genre).catch(() => null), byUser ? walkThrough(btn) : Promise.resolve()]);
     btn.removeAttribute('aria-busy');
     stopAmbient?.();
     if (!script) {
