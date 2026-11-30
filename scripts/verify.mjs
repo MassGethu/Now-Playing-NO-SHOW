@@ -7,10 +7,12 @@
  *
  * Env: SITE_URL (default https://now-playing-no-show.netlify.app)
  *      SKIP_REMOTE=1 to skip step 1 when offline.
+ *      E2E_PORT (default 4404) local port for the Playwright server.
  */
 import { spawnSync } from 'node:child_process';
 
 const SITE = (process.env.SITE_URL ?? 'https://now-playing-no-show.netlify.app').replace(/\/$/, '');
+const E2E_PORT = process.env.E2E_PORT ?? '4404';
 const results = [];
 
 function step(name, fn) {
@@ -27,7 +29,7 @@ function step(name, fn) {
 }
 
 function run(cmd, args) {
-  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, E2E_PORT } });
   return r.status === 0;
 }
 
@@ -83,5 +85,5 @@ step('lint', () => run('npx', ['eslint', '.']));
 step('contrast (WCAG AA)', () => run('node', ['scripts/contrast.mjs']));
 step('play scripts (schema + reachable endings)', () => run('node', ['scripts/validate-plays.ts']));
 step('build', () => run('npx', ['vite', 'build']));
-step('playwright + axe + screenshots', () => run('npx', ['playwright', 'test']));
+step(`playwright + axe + screenshots (port ${E2E_PORT})`, () => run('npx', ['playwright', 'test']));
 summary(0);

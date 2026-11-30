@@ -22,7 +22,10 @@ Submissions close **30 Nov 2026, 17:17 IST, sharp**. A polished play beats a thi
 5. **Colours:** only hex values that already exist in `src/shared/tokens.css` may appear in your set markup. The validator fails anything else.
 6. **No existing IP**, no jumpscares, no gore, nothing explicit or hateful. Every gag must be explainable as *the production going wrong* (context §2.1, §3).
 7. **Log AI/asset use in [`CREDITS.md`](./CREDITS.md) as you go**: one row per tool or asset, with date, tool, who/where and what it did. "None" is a valid answer for assets. This is a hackathon containment gate, so an entry missing from the log can get the whole submission disqualified.
-8. `npm run verify` must be green before you ask for a merge.
+8. `npm run verify` must be green before you ask for a merge. Always run it with **your own port** (`E2E_PORT`, see §5) so parallel worktrees don't collide.
+9. **Never commit `qa-screenshots/`.** Verify regenerates them locally; leave them unstaged (`git restore qa-screenshots` if they show as modified). Only the integrator regenerates and commits them, after merging.
+10. **Nobody but Claude Code deploys.** The Codex orchestrator merges and runs verify but never runs `netlify deploy`. The final deploy is done by Claude Code.
+11. **Merge cutoff: 16:15 IST.** Anything not merged and green on `main` by then stays "Rehearsal in progress". Submissions close at 17:17 IST.
 
 ## 3. The frozen engine API
 
@@ -150,7 +153,7 @@ Each card is a brief. Write your own lines and gags in the house voice: deadpan,
 - [ ] All acts playable by mouse, touch and keyboard only
 - [ ] Every outcome has a stage-direction caption (announced via `aria-live` by the engine)
 - [ ] Reduced-motion version reads well: each caption alone explains the final frame
-- [ ] Works at 360px and on a laptop (check `qa-screenshots/play-<genre>-*.png`)
+- [ ] Works at 360px and on a laptop (look at your local `qa-screenshots/play-<genre>-*.png`, but don't commit them)
 - [ ] Zero console errors; no broken requests (Playwright enforces this)
 - [ ] Home button visible throughout (the engine guarantees it, so don't fight it)
 - [ ] All 3 endings reachable (validator); Bad Reviews on every gag
@@ -227,31 +230,56 @@ git worktree add ../nps-heist     -b play/heist
 git worktree add ../nps-cooking   -b play/cooking
 ```
 
-Each worker, inside their worktree:
+Each worker gets a fixed Playwright port so parallel runs never collide:
+
+| Worker | Branch | Worktree | `E2E_PORT` |
+|---|---|---|---|
+| Courtroom | `play/courtroom` | `../nps-courtroom` | **4405** |
+| Heist | `play/heist` | `../nps-heist` | **4406** |
+| Cooking | `play/cooking` | `../nps-cooking` | **4407** |
+| Integrator (`main`) | `main` | main checkout | 4404 (default) |
+
+Each worker, inside their worktree (Courtroom example; use your own genre and port):
 
 ```bash
 npm ci
-npm run dev                       # open http://localhost:5173/some/lost/page and click your door
-SKIP_REMOTE=1 npm run verify      # full gate, minus the deployed-site check
-git add src/plays/<genre> CREDITS.md && git commit -m "Add <genre> play: …"
-git push -u origin play/<genre>
+npm run dev -- --port 5175                      # open http://localhost:5175/some/lost/page and click your door
+E2E_PORT=4405 SKIP_REMOTE=1 npm run verify      # full gate, minus the deployed-site check
+git add src/plays/courtroom CREDITS.md REQUESTS.md   # never qa-screenshots/
+git commit -m "Add courtroom play: …"
+git push -u origin play/courtroom
 ```
 
-Commit early and often; the commit history must show the work happening during the sprint. Before asking for a merge, run `git diff --stat main...HEAD`. It should list only `src/plays/<genre>/**`, `CREDITS.md`, `REQUESTS.md`, and possibly regenerated `qa-screenshots/*.png`.
+Heist: `E2E_PORT=4406 SKIP_REMOTE=1 npm run verify`. Cooking: `E2E_PORT=4407 SKIP_REMOTE=1 npm run verify`.
 
-## 6. Merge order (integrator)
+Commit early and often; the commit history must show the work happening during the sprint. Before asking for a merge, run `git diff --stat main...HEAD`. It should list only `src/plays/<genre>/**`, `CREDITS.md` and `REQUESTS.md`. If `qa-screenshots/` appears, remove it from the branch before asking for a merge.
 
-Merge **one at a time**, in this order: **courtroom → heist → cooking** (whichever is actually finished first can jump the queue; never merge an unfinished play, since its door is better left as "Rehearsal in progress"). After **each** merge:
+## 6. Merge order (Codex orchestrator = integrator)
+
+The Codex orchestrator merges and verifies. **It never deploys.** The final production deploy is done by Claude Code.
+
+**Merge cutoff: 16:15 IST.** After that, no more play merges. Claude Code then does the final verify and deploy before submissions close at 17:17 IST.
+
+Merge **one at a time**, in this order: **courtroom → heist → cooking**. Whichever is actually finished first may jump the queue. Never merge an unfinished play: its door is better left as "Rehearsal in progress". After **each** merge:
 
 ```bash
 git switch main && git merge --no-ff play/<genre>
-npm ci && npm run verify               # must be green; if not, revert the merge
-npm run build && npx netlify-cli deploy --prod --dir dist --no-build
-npm run verify                         # again, now against the new deploy
+npm ci && SKIP_REMOTE=1 npm run verify        # local gate on main; if red, revert the merge (git revert -m 1 HEAD)
+git add qa-screenshots && git commit -m "Regenerate QA screenshots after merging <genre>"
 git push origin main
 ```
 
-`CREDITS.md` conflicts are expected. Resolve them by keeping every row from both sides. Deploys are manual through the Netlify CLI (the site isn't linked to GitHub for continuous deployment). Whoever deploys needs `netlify login` and the `.netlify/` link folder, or runs `netlify link --name now-playing-no-show`.
+Skip `SKIP_REMOTE=1` only if you want to recheck the live site as it is now. The live site won't show merged plays until Claude Code deploys.
+
+`CREDITS.md` conflicts are expected. Resolve them by keeping every row from both sides. Only the integrator commits `qa-screenshots/`, and only in the step above.
+
+**Final deploy (Claude Code only, after the cutoff):**
+
+```bash
+git switch main && git pull && npm ci
+npm run build && npx netlify-cli deploy --prod --dir dist --no-build
+npm run verify                                  # now including the deployed-site 404 checks
+```
 
 ## 7. AI / asset disclosure (CREDITS.md)
 

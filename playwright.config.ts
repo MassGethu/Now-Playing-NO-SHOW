@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4404;
+// Each worker uses its own port so parallel worktrees don't collide (see CODEX_HANDOFF.md).
+const PORT = Number(process.env.E2E_PORT ?? 4404);
 
 export default defineConfig({
   testDir: 'tests/e2e',
