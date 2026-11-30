@@ -202,7 +202,7 @@ export class Audience {
   }
 
   /** Tomatoes arc from the seats up onto the stage, then splat. */
-  private throwTomatoes(throwers: Seat[]): void {
+  private throwTomatoes(throwers: Seat[], max = 6): void {
     const theatre = this.root.closest('.play__theatre');
     const stage = theatre?.querySelector('.stage');
     const houseBox = this.house.getBoundingClientRect();
@@ -212,7 +212,7 @@ export class Audience {
     this.root.append(overlay);
     const rootBox = this.root.getBoundingClientRect();
     const k = houseBox.width / VIEW_W;
-    throwers.slice(0, 6).forEach((s, i) => {
+    throwers.slice(0, max).forEach((s, i) => {
       const fromX = houseBox.left - rootBox.left + (s.x + 48 * s.scale) * k;
       const fromY = houseBox.top - rootBox.top + (s.y + 10) * k;
       const toX = stageBox.left - rootBox.left + stageBox.width * (0.25 + 0.5 * ((i * 37) % 100) / 100);
@@ -233,11 +233,42 @@ export class Audience {
         ],
         { duration: 900, delay: i * 140, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'both' },
       );
-      fly.finished
-        .then(() => tomato.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 700, fill: 'forwards' }).finished)
-        .then(() => tomato.remove(), () => tomato.remove());
+      fly.finished.then(
+        () => {
+          tomato.remove();
+          if (stage instanceof HTMLElement && stage.isConnected) {
+            const hx = toX + rootBox.left - stageBox.left;
+            const hy = toY + rootBox.top - stageBox.top;
+            this.splat(stage, (hx / stageBox.width) * 100, (hy / stageBox.height) * 100, i);
+          }
+        },
+        () => tomato.remove(),
+      );
     });
     window.setTimeout(() => overlay.remove(), 4000);
+  }
+
+  /**
+   * A tomato lands on the stage: it squashes, the boards shudder, it drips, then
+   * fades. Splats live in their own layer above the set, so the cast's own
+   * animations are never touched (decorative, aria-hidden).
+   */
+  private splat(stage: HTMLElement, xPct: number, yPct: number, i: number): void {
+    const existing = stage.querySelectorAll('.stage__splat');
+    if (existing.length >= 10) existing[0]?.remove();
+    const blob = el('span', { className: 'stage__splat', attrs: { 'aria-hidden': 'true' } });
+    blob.style.left = `${Math.max(4, Math.min(96, xPct)).toFixed(1)}%`;
+    blob.style.top = `${Math.max(8, Math.min(92, yPct)).toFixed(1)}%`;
+    blob.style.rotate = `${(i * 67) % 360}deg`;
+    stage.append(blob);
+    blob.animate(
+      [{ transform: 'translate(-50%, -50%) scale(0.2)' }, { transform: 'translate(-50%, -50%) scale(1.3, 0.75)', offset: 0.45 }, { transform: 'translate(-50%, -50%) scale(1)' }],
+      { duration: 280, easing: 'ease-out' },
+    );
+    stage.animate([{ translate: '0 0' }, { translate: '3px -2px' }, { translate: '-3px 1px' }, { translate: '0 0' }], { duration: 180, easing: 'linear' });
+    blob
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, delay: 6000, fill: 'forwards' })
+      .finished.then(() => blob.remove(), () => blob.remove());
   }
 
   react(reaction: AudienceReaction | undefined): void {
@@ -271,11 +302,13 @@ export class Audience {
           if (i % 4 === 0) this.mark(seat, '!', 'audience__mark--gasp', delay / 2 + 100, 40);
           break;
         case 'boo':
-          bounce(seat, [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 300, delay, iterations: 3 });
-          if (i % 3 === 0) this.mark(seat, 'BOO', 'audience__mark--boo', delay + 60, 52);
+          // Raging: they stand up out of their seats and shake with fury.
+          bounce(seat, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-14px) rotate(-9deg)' }, { transform: 'translateY(-15px) rotate(9deg)' }, { transform: 'translateY(-12px) rotate(-7deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 640, delay, iterations: 2 });
+          if (i % 3 === 0) this.mark(seat, ['BOO', '#@!%', '!!'][(i / 3) % 3] ?? 'BOO', 'audience__mark--boo', delay + 60, 52);
           break;
         case 'tomatoes':
-          bounce(seat, [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px) rotate(-10deg)' }, { transform: 'translateY(0)' }], { duration: 500, delay, iterations: 2 });
+          bounce(seat, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-14px) rotate(-9deg)' }, { transform: 'translateY(-15px) rotate(9deg)' }, { transform: 'translateY(-12px) rotate(-7deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 640, delay, iterations: 2 });
+          if (i % 4 === 0) this.mark(seat, ['BOO', '#@!%', 'OFF!'][(i / 4) % 3] ?? 'BOO', 'audience__mark--boo', delay + 60, 52);
           break;
         case 'walkout':
           break;
@@ -286,6 +319,8 @@ export class Audience {
     });
 
     if (reaction === 'tomatoes') this.throwTomatoes(present.filter((p) => !p.critic));
+    // A boo is never just a boo: the angriest few let fly at the stage.
+    if (reaction === 'boo') this.throwTomatoes(present.filter((p, i) => !p.critic && i % 4 === 1), 3);
     if (reaction === 'silence') {
       const sleeper = present.find((p) => !p.critic);
       if (sleeper) {

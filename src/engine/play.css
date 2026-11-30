@@ -309,3 +309,22 @@
 }
 .play.is-performing .stage::before { opacity: 1; animation: follow-spot 3.2s var(--ease-drift) infinite alternate; }
 @keyframes follow-spot { 0% { --spot-x: 30%; } 45% { --spot-x: 56%; } 100% { --spot-x: 72%; } }
+
+/* ---------- Tomato splats on the stage (from the audience's boos) ---------- */
+.stage__splat {
+  position: absolute; z-index: 1; width: clamp(28px, 7%, 64px); aspect-ratio: 1.15; pointer-events: none;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle at 42% 44%, color-mix(in srgb, var(--curtain-red) 55%, var(--bulb-warm)) 0 10%, var(--curtain-red) 11% 46%, transparent 47%),
+    radial-gradient(circle at 82% 28%, var(--curtain-red) 0 11%, transparent 12%),
+    radial-gradient(circle at 14% 70%, var(--curtain-red) 0 10%, transparent 11%),
+    radial-gradient(circle at 70% 84%, var(--curtain-red) 0 9%, transparent 10%),
+    radial-gradient(circle at 22% 18%, var(--curtain-red) 0 7%, transparent 8%);
+  filter: drop-shadow(0 2px 0 var(--ink-deep));
+}
+.stage__splat::after {
+  content: ''; position: absolute; left: 44%; top: 62%; width: 12%; height: 0;
+  border-radius: 0 0 8px 8px; background: var(--curtain-red);
+}
+:root[data-motion='on'] .stage__splat::after { animation: splat-drip 2.6s 0.3s ease-in forwards; }
+@keyframes splat-drip { to { height: 70%; } }
