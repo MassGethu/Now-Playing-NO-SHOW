@@ -1,0 +1,204 @@
+import { play as playSound } from './audio.ts';
+import { Audience } from './audience.ts';
+import { caption } from './captions.ts';
+import { clampMood, endingFor } from './mood.ts';
+import { isReducedMotion } from './motion.ts';
+import { recordReview } from './reviews.ts';
+import { Stage } from './stage.ts';
+import { el, fillUrl, truncatePath } from './text.ts';
+import type { Act, Choice, EndingId, Line, Outcome, PlayScript } from './types.ts';
+
+export interface PlayContext {
+  /** The lost URL this performance is about (untrusted text). */
+  url: string;
+  /** Labels for audience seats (past lost URLs). */
+  seatLabels: string[];
+  /** Real route the usher suggests at the curtain call. */
+  suggestion: { path: string; label: string };
+  /** Leave the play and return to the hallway. */
+  onExit: () => void;
+  onEnding?: (ending: EndingId) => void;
+}
+
+export interface PlayHandle {
+  destroy(): void;
+}
+
+const SKIP_THRESHOLD_MS = 2000;
+const KIND_LABEL: Record<Choice['kind'], string> = { prop: 'Hand a prop', cue: 'Call a cue', direction: 'Give a direction' };
+
+/**
+ * Mount a play into `host`. The engine owns the stage, captions, choices, mood,
+ * reviews and endings; the script only supplies data.
+ */
+export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContext): PlayHandle {
+  const url = ctx.url;
+  const t = (s: string) => fillUrl(s, url);
+  let mood = clampMood(script.moodStart);
+  let actIndex = 0;
+  let busy = false;
+  const clicks = new Map<string, number>();
+  const newReviews: string[] = [];
+
+  const stage = new Stage(script);
+  const audience = new Audience(ctx.seatLabels);
+
+  const marquee = el('p', { className: 'play__marquee', attrs: { 'aria-hidden': 'true' } }, [
+    el('span', { className: 'play__marquee-label', text: `Tonight · ${script.genreLabel}` }),
+    el('span', { className: 'play__marquee-url', text: truncatePath(url, 40) }),
+  ]);
+  const heading = el('h2', { className: 'play__title', attrs: { tabindex: '-1' }, text: `${script.genreLabel}: ${url}` });
+  const actLabel = el('p', { className: 'play__act' });
+  const stageBox = el('div', { className: 'stage' }, [stage.svg]);
+  const dialogue = el('div', { className: 'play__dialogue' });
+  const choicesBox = el('div', { className: 'play__choices', attrs: { role: 'group', 'aria-label': 'Stage manager choices' } });
+  const skipBtn = el('button', { className: 'btn play__skip', text: 'Skip animation', attrs: { type: 'button', hidden: '' } });
+  const exitBtn = el('button', { className: 'btn play__exit', text: 'Back to the hallway', attrs: { type: 'button' } });
+  const panel = el('div', { className: 'play__panel' }, [dialogue, choicesBox]);
+
+  const root = el('section', { className: `play play--${script.genre}`, attrs: { 'aria-labelledby': 'play-title' } }, [
+    el('header', { className: 'play__head' }, [marquee, heading, actLabel]),
+    el('div', { className: 'play__theatre' }, [stageBox, skipBtn, audience.root]),
+    panel,
+    el('div', { className: 'play__foot' }, [exitBtn]),
+  ]);
+  heading.id = 'play-title';
+  host.replaceChildren(root);
+  audience.update(mood);
+
+  skipBtn.addEventListener('click', () => stage.skip());
+  exitBtn.addEventListener('click', () => ctx.onExit());
+
+  function renderLines(lines: Line[]): string[] {
+    const spoken = lines.map((l) => `${speakerName(l.speaker)}: ${t(l.text)}`);
+    dialogue.replaceChildren(
+      ...lines.map((l) =>
+        el('p', { className: `line line--${l.speaker}` }, [el('strong', { className: 'line__speaker', text: speakerName(l.speaker) }), el('span', { text: ` ${t(l.text)}` })]),
+      ),
+    );
+    return spoken;
+  }
+
+  function speakerName(id: string): string {
+    if (id === 'critic') return 'The Critic';
+    if (id === 'usher') return 'The Usher';
+    return script.cast[id]?.name ?? id;
+  }
+
+  async function perform(key: string | undefined): Promise<void> {
+    const anim = key ? script.animations[key] : undefined;
+    if (!anim) return;
+    const long = Stage.duration(anim) > SKIP_THRESHOLD_MS && !isReducedMotion();
+    skipBtn.hidden = !long;
+    root.classList.add('is-performing');
+    await stage.perform(key);
+    root.classList.remove('is-performing');
+    if (long && document.activeElement === skipBtn) skipBtn.blur();
+    skipBtn.hidden = true;
+  }
+
+  function renderChoices(act: Act, focusId?: string): void {
+    choicesBox.replaceChildren(
+      ...act.choices.map((c) => {
+        const n = clicks.get(c.id) ?? 0;
+        const btn = el('button', { className: `choice choice--${c.kind}${c.advances ? ' choice--advance' : ''}`, attrs: { type: 'button', 'data-choice': c.id } }, [
+          el('span', { className: 'choice__kind', text: KIND_LABEL[c.kind] }),
+          el('span', { className: 'choice__label', text: t(c.label) }),
+          c.advances ? el('span', { className: 'choice__note', text: 'Moves the show on' }) : n > 0 ? el('span', { className: 'choice__note', text: `Tried ${n}×` }) : null,
+        ]);
+        btn.addEventListener('click', () => void choose(act, c));
+        return btn;
+      }),
+    );
+    const focus = focusId ? choicesBox.querySelector<HTMLElement>(`[data-choice="${focusId}"]`) : null;
+    focus?.focus();
+  }
+
+  async function startAct(i: number): Promise<void> {
+    actIndex = i;
+    const act = script.acts[i];
+    if (!act) return;
+    actLabel.textContent = `Act ${i + 1} of 3 · ${t(act.title)}`;
+    const spoken = renderLines(act.lines);
+    caption(t(act.setting), spoken);
+    choicesBox.replaceChildren();
+    busy = true;
+    await perform(act.animation);
+    busy = false;
+    renderChoices(act);
+    heading.focus({ preventScroll: true });
+  }
+
+  async function choose(act: Act, choice: Choice): Promise<void> {
+    if (busy) return;
+    busy = true;
+    playSound('click');
+    const n = (clicks.get(choice.id) ?? 0) + 1;
+    clicks.set(choice.id, n);
+    const outcome: Outcome = choice.advances ? choice.outcomes[0] : (choice.outcomes[Math.min(n, choice.outcomes.length) - 1] ?? choice.outcomes[0]);
+
+    choicesBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-disabled', 'true'));
+    const spoken = renderLines(outcome.lines ?? []);
+    caption(t(outcome.caption), spoken);
+    await perform(outcome.animation);
+
+    mood = clampMood(mood + outcome.mood);
+    audience.react(outcome.audience);
+    audience.update(mood);
+    if (outcome.review && recordReview(script.genre, t(outcome.review))) newReviews.push(t(outcome.review));
+    busy = false;
+
+    if (choice.advances) {
+      if (actIndex < 2) await startAct(actIndex + 1);
+      else await finale();
+    } else {
+      renderChoices(act, choice.id);
+    }
+  }
+
+  async function finale(): Promise<void> {
+    const id = endingFor(mood);
+    const ending = script.endings[id];
+    actLabel.textContent = `Curtain · ${ending.title}`;
+    choicesBox.replaceChildren();
+    const spoken = renderLines(ending.lines);
+    caption(t(ending.caption), spoken);
+    busy = true;
+    await perform(ending.animation);
+    busy = false;
+    audience.react(ending.audience);
+    ctx.onEnding?.(id);
+
+    const usher = el('p', { className: 'line line--usher' }, [
+      el('strong', { className: 'line__speaker', text: 'The Usher' }),
+      el('span', { text: ' Fine. The page you wanted still isn’t here. You probably meant ' }),
+      el('a', { text: ctx.suggestion.label, attrs: { href: ctx.suggestion.path } }),
+      el('span', { text: '. Don’t tell anyone I helped.' }),
+    ]);
+    const reviews = newReviews.length
+      ? el('div', { className: 'play__reviews' }, [
+          el('h3', { text: `The Critic wrote ${newReviews.length} new Bad Review${newReviews.length === 1 ? '' : 's'}` }),
+          el('ul', {}, newReviews.map((r) => el('li', { text: r }))),
+        ])
+      : null;
+    const replay = el('button', { className: 'btn btn--accent', text: 'Perform it again', attrs: { type: 'button' } });
+    replay.addEventListener('click', () => {
+      handle.destroy();
+      Object.assign(handle, mountPlay(host, script, ctx));
+    });
+    const back = el('button', { className: 'btn', text: 'Back to the hallway', attrs: { type: 'button' } });
+    back.addEventListener('click', () => ctx.onExit());
+    const endHeading = el('h3', { className: 'play__ending', text: ending.title, attrs: { tabindex: '-1' } });
+    panel.append(el('div', { className: 'play__curtain' }, [endHeading, usher, reviews, el('div', { className: 'play__actions' }, [replay, back])]));
+    endHeading.focus();
+  }
+
+  const handle: PlayHandle = {
+    destroy() {
+      stage.skip();
+      root.remove();
+    },
+  };
+  void startAct(0);
+  return handle;
+}
