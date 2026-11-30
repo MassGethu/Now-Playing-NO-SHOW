@@ -1,4 +1,6 @@
 import { GENRES, type Genre } from '../engine/types.ts';
+
+export { GENRES };
 import { hashString } from '../engine/text.ts';
 
 export interface DoorInfo {
@@ -16,13 +18,18 @@ export const GENRE_INFO: Record<Genre, { label: string; defaultUrl: string; hint
   cooking: { label: 'A Cooking Show', defaultUrl: '/recipes/grandmas-cookies', hint: 'Something sizzling. Something burning.' },
 };
 
-/** The visitor's path picks their genre by deterministic hash; the other doors keep their seeded lost URLs. */
-export function genreForPath(path: string): Genre {
-  return GENRES[hashString(path.toLowerCase()) % GENRES.length] ?? 'musical';
+/**
+ * The visitor's path picks their genre by deterministic hash over the plays that
+ * are actually finished, so their own door always opens a real show. Unbuilt
+ * genres keep their seeded lost URL and stay "Rehearsal in progress".
+ */
+export function genreForPath(path: string, ready: readonly Genre[]): Genre {
+  const pool = ready.length ? ready : GENRES;
+  return pool[hashString(path.toLowerCase()) % pool.length] ?? 'musical';
 }
 
-export function assignDoors(visitorPath: string): DoorInfo[] {
-  const mine = genreForPath(visitorPath);
+export function assignDoors(visitorPath: string, ready: readonly Genre[]): DoorInfo[] {
+  const mine = genreForPath(visitorPath, ready);
   return GENRES.map((genre) => ({
     genre,
     label: GENRE_INFO[genre].label,

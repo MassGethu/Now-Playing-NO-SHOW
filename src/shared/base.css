@@ -64,6 +64,16 @@ a:hover { color: var(--bone); }
 .btn--home:hover { background: var(--bone); border-color: var(--bone); }
 .btn--accent { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
+/*
+ * Motion kill switch. Pages with the on-page Motion toggle set
+ * <html data-motion="on|off"> (OS preference by default, the toggle overrides it
+ * in both directions). Pages without the toggle fall back to the OS setting.
+ */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after { transition-duration: 1ms !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+  :root:not([data-motion]) *,
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after { transition-duration: 1ms !important; animation: none !important; }
 }

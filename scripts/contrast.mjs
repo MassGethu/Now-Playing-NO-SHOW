@@ -26,7 +26,11 @@ const PAIRS = [
   ['bone', 'curtain-deep', 4.5, 'curtain call text'],
   ['ink-black', 'curtain-red', 4.5, 'accent buttons / badge'],
   ['ink-black', 'phosphor', 4.5, 'home button'],
-  ['ink-black', 'bone', 4.5, 'usher speech bubble'],
+  ['ink-black', 'bone', 4.5, 'usher bubble, playbill text'],
+  ['bulb-warm', 'ink-black', 4.5, 'playbill band'],
+  ['bulb-warm', 'ink-deep', 4.5, 'house bar brand, curtain title'],
+  ['bone', 'curtain-shadow', 4.5, 'ticket button hover'],
+  ['bone', 'ink-black', 4.5, 'ticket button'],
   ['curtain-shadow', 'bone', 4.5, 'usher link'],
   ['phosphor', 'curtain-deep', 4.5, 'links on curtain call'],
 ];

@@ -1,15 +1,33 @@
+/*
+ * The Ghost Light Theatre: the 404 page IS the theatre. Velvet house curtains
+ * frame the viewport, a playbill notice is pinned in the house (first in the
+ * DOM, the plain-language error), and the hallway stage fills the rest.
+ * Colours come only from tokens.css. Every loop here is stopped by the global
+ * motion switch in base.css (html[data-motion="off"]).
+ */
+:root {
+  --bar-h: 3.75rem;
+  --valance-h: clamp(2.2rem, 1.6rem + 2vw, 3.4rem);
+  --curtain-w: clamp(12px, 3.2vw, 56px);
+  --caption-h: 2.6rem;
+  --velvet: repeating-linear-gradient(90deg, var(--curtain-deep) 0 14px, var(--curtain-shadow) 14px 24px, var(--accent) 24px 27px, var(--curtain-shadow) 27px 34px, var(--curtain-deep) 34px 46px);
+}
+
 /* ---------- House bar: Home is always visible, in every state ---------- */
 .house-bar {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: var(--bar-h);
   padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--ink-black) 92%, transparent);
-  border-bottom: 1px solid var(--curtain-deep);
-  backdrop-filter: blur(6px);
+  background: var(--ink-deep);
+  border-bottom: 2px solid var(--curtain-deep);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--bulb-warm) 25%, transparent);
 }
 .house-bar__brand {
-  margin: 0; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.12em;
-  font-size: var(--step--1); color: var(--bone-dim); text-align: center; flex: 1;
+  margin: 0; flex: 1; text-align: center;
+  font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.22em;
+  font-size: var(--step--1); color: var(--bulb-warm);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--bulb-warm) 55%, transparent);
 }
 .house-bar__brand span { color: var(--accent); }
 .house-bar__controls { display: flex; gap: var(--space-2); }
@@ -21,172 +39,328 @@
   .house-bar__toggle { padding-inline: var(--space-2); }
 }
 
-main { max-width: 72rem; margin: 0 auto; padding: var(--space-3) var(--space-3) 5rem; }
+/* ---------- The theatre frame ---------- */
+.theatre {
+  position: relative; isolation: isolate; overflow-x: clip;
+  min-height: calc(100dvh - var(--bar-h));
+  padding: calc(var(--valance-h) + var(--space-3)) calc(var(--curtain-w) + var(--space-3)) calc(var(--caption-h) + var(--space-3));
+  background:
+    radial-gradient(ellipse 38% 26% at 18% 0%, color-mix(in srgb, var(--bulb-warm) 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 38% 26% at 82% 0%, color-mix(in srgb, var(--bulb-warm) 13%, transparent), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 119px, color-mix(in srgb, var(--ink-deep) 70%, transparent) 119px 121px),
+    linear-gradient(to bottom, var(--ink-raised), var(--ink-black) 60%);
+}
+.theatre__valance {
+  position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: var(--valance-h);
+  background: var(--velvet);
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 70%, transparent 71%) 0 100% / 3.2rem 1.6rem repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 1rem) no-repeat;
+  mask: radial-gradient(circle at 50% 0, #000 70%, transparent 71%) 0 100% / 3.2rem 1.6rem repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 1rem) no-repeat;
+  filter: drop-shadow(0 4px 0 var(--ink-deep));
+  pointer-events: none;
+}
+.theatre__valance::after {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1.15rem); height: 3px;
+  background: repeating-linear-gradient(90deg, var(--bulb-warm) 0 6px, transparent 6px 9px);
+  opacity: 0.75;
+}
+.theatre__curtain {
+  position: absolute; z-index: 3; top: 0; bottom: 0; width: var(--curtain-w);
+  background: var(--velvet), var(--curtain-deep);
+  box-shadow: inset -10px 0 18px var(--ink-deep);
+  transform-origin: 50% 0;
+  animation: curtain-sway 9s var(--ease-drift) infinite alternate;
+  pointer-events: none;
+}
+.theatre__curtain--left { left: 0; transform-origin: 0 0; border-radius: 0 0 60% 0 / 0 0 6% 0; }
+.theatre__curtain--right { right: 0; transform-origin: 100% 0; box-shadow: inset 10px 0 18px var(--ink-deep); border-radius: 0 0 0 60% / 0 0 0 6%; animation-delay: -4.5s; }
+@keyframes curtain-sway {
+  from { transform: skewX(0deg) scaleX(1); }
+  to { transform: skewX(1.2deg) scaleX(1.06); }
+}
 
-/* ---------- Error panel: the plain-language notice ---------- */
-.error-panel {
-  position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: start;
-  background: var(--surface);
-  border: 1px solid var(--curtain-deep);
-  border-left: 6px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-.error-panel__code {
-  margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 2rem + 6vw, 6rem); line-height: 0.9;
-  color: var(--accent); letter-spacing: -0.02em;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.error-panel h1 { font-size: var(--step-3); margin-bottom: var(--space-2); }
-.error-panel__explain { max-width: 60ch; }
-.error-panel__path {
-  font-family: var(--font-mono); font-size: 0.92em; color: var(--live);
-  background: var(--ink-black); padding: 0.1em 0.4em; border-radius: 4px; overflow-wrap: anywhere;
-}
-.error-panel__suggest { font-size: var(--step-1); }
-.error-panel__suggest a { font-weight: 700; }
-.error-panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
-.error-panel__nav p { margin-bottom: var(--space-1); color: var(--text-muted); font-size: var(--step--1); }
-.error-panel__nav ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); list-style: none; padding: 0; margin: 0; }
-.error-panel__nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-2); }
-@media (max-width: 640px) {
-  .error-panel { grid-template-columns: 1fr; gap: 0; padding: var(--space-3); }
+.theatre__house {
+  position: relative; z-index: 2;
+  display: grid; gap: var(--space-4);
+  grid-template-columns: minmax(16.5rem, 21rem) minmax(0, 1fr);
+  align-items: start;
+  max-width: 96rem; margin: 0 auto;
 }
 
-/* ---------- Hallway scene ---------- */
+/* ---------- The playbill: the plain-language error notice ---------- */
+.playbill {
+  position: sticky; top: calc(var(--bar-h) + var(--space-3));
+  background: var(--paper); color: var(--paper-ink);
+  padding: 0 var(--space-4) var(--space-4);
+  border: 2px solid var(--paper-ink);
+  box-shadow: 8px 8px 0 var(--ink-deep), 0 0 40px color-mix(in srgb, var(--bulb-warm) 18%, transparent);
+  transform: rotate(-1.2deg);
+}
+.playbill::before {
+  /* the pin */
+  content: ''; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 2px 0 var(--ink-deep);
+}
+.playbill__band {
+  display: flex; justify-content: space-between; gap: var(--space-2);
+  margin: 0 calc(var(--space-4) * -1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper-ink); color: var(--bulb-warm);
+  font: 700 var(--step--1) / 1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.16em;
+}
+.playbill__presents { margin: 0; font: italic var(--step--1) / 1.4 var(--font-playbill); letter-spacing: 0.04em; }
+.playbill__code {
+  margin: var(--space-1) 0 0;
+  font: 700 clamp(3.4rem, 2.6rem + 3vw, 5.2rem) / 0.9 var(--font-playbill);
+  color: var(--paper-accent); letter-spacing: -0.01em;
+}
+.playbill__title { font: 700 var(--step-2) / 1.1 var(--font-playbill); margin: var(--space-1) 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: 3px double var(--paper-ink); }
+.playbill__title:focus { outline: none; }
+.playbill__explain { font-size: var(--step-0); }
+.playbill__path {
+  font-family: var(--font-mono); font-size: 0.88em; color: var(--live);
+  background: var(--paper-ink); padding: 0.1em 0.4em; border-radius: 3px; overflow-wrap: anywhere;
+}
+.playbill__suggest { font-size: var(--step-0); font-weight: 600; }
+.playbill a { color: var(--paper-accent); }
+.playbill a:hover { color: var(--paper-ink); }
+.playbill :focus-visible { outline-color: var(--paper-ink); }
+.playbill__actions { margin-bottom: var(--space-3); }
+.playbill .btn--ticket {
+  width: 100%;
+  background: var(--paper-ink); color: var(--paper); border-color: var(--paper-ink);
+  outline: 1px dashed color-mix(in srgb, var(--paper) 60%, transparent); outline-offset: -6px;
+}
+.playbill .btn--ticket:hover { background: var(--paper-accent); color: var(--paper); border-color: var(--paper-accent); }
+.playbill .btn--ticket:focus-visible { outline: 3px solid var(--paper-ink); outline-offset: 3px; }
+.playbill__nav p { margin: 0 0 var(--space-1); font: italic var(--step--1) / 1.4 var(--font-playbill); }
+.playbill__nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); list-style: none; padding: 0; margin: 0; }
+.playbill__nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-1); font-weight: 600; }
+
+/* ---------- The hallway stage ---------- */
+.hallway { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bar-h) - var(--valance-h) - var(--caption-h) - var(--space-3) * 2); }
 .hallway__intro { margin-bottom: var(--space-3); }
-.hallway__intro h2 { font-size: var(--step-2); }
-.hallway__intro p { color: var(--text-muted); max-width: 62ch; }
+.hallway__intro h2 {
+  font-family: var(--font-display); font-size: var(--step-2); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--bulb-warm); text-shadow: 0 0 18px color-mix(in srgb, var(--bulb-warm) 40%, transparent);
+  margin-bottom: var(--space-1);
+}
+.hallway__intro p { color: var(--text-muted); max-width: 62ch; margin: 0; }
+.hallway__host, .hallway__view { flex: 1; display: flex; flex-direction: column; }
 
 .hallway__scene {
-  position: relative; overflow: hidden;
-  display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr auto; gap: var(--space-4); align-items: end;
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border-radius: var(--radius);
+  position: relative; overflow: hidden; flex: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); align-items: end;
+  min-height: 26rem;
+  padding: 4.4rem var(--space-4) 2.6rem;
+  border: 3px solid var(--wood);
+  box-shadow: 10px 10px 0 var(--ink-deep);
   background:
-    radial-gradient(ellipse 60% 50% at 92% 18%, color-mix(in srgb, var(--bulb-warm) 22%, transparent), transparent 70%),
-    repeating-linear-gradient(90deg, var(--curtain-deep) 0 18px, var(--curtain-shadow) 18px 26px, var(--curtain-deep) 26px 44px) top / 100% 2.2rem no-repeat,
-    linear-gradient(to bottom, transparent 72%, var(--wood) 72%, var(--ink-black) 100%),
-    linear-gradient(to bottom, var(--ink-raised), var(--ink-black) 72%);
-  border: 1px solid var(--curtain-deep);
-  transition: filter var(--dur-slow) var(--ease-drift), background var(--dur-slow);
+    radial-gradient(ellipse 22% 30% at 14% 34%, color-mix(in srgb, var(--bulb-warm) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 22% 30% at 86% 30%, color-mix(in srgb, var(--bulb-warm) 20%, transparent), transparent 70%),
+    linear-gradient(to bottom, transparent 76%, var(--wood-light) 76%, var(--wood) 84%, var(--ink-black) 100%),
+    repeating-linear-gradient(90deg, var(--ink-raised) 0 158px, var(--curtain-deep) 158px 160px),
+    var(--ink-raised);
 }
 .hallway__scene::after {
-  /* floorboard lines */
-  content: ''; position: absolute; inset: auto 0 0 0; height: 28%; pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 80px, color-mix(in srgb, var(--ink-black) 60%, transparent) 80px 82px);
+  /* stage boards */
+  content: ''; position: absolute; inset: auto 0 0 0; height: 24%; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 84px, color-mix(in srgb, var(--ink-black) 55%, transparent) 84px 86px);
+}
+.hallway__gallery {
+  /* the fly gallery catwalk the stagehand walks along */
+  position: absolute; z-index: 1; left: 0; right: 0; top: 3.3rem; height: 5px;
+  background: var(--wood); box-shadow: 0 -12px 0 -10px var(--wood-light);
+}
+.hallway__gallery::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 14px;
+  background: repeating-linear-gradient(90deg, var(--wood) 0 2px, transparent 2px 40px);
+}
+.hallway__footlights {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0.4rem; height: 14px; pointer-events: none;
+  background: radial-gradient(circle, var(--bulb-warm) 0 3px, color-mix(in srgb, var(--bulb-warm) 30%, transparent) 4px, transparent 9px) 0 50% / 46px 14px repeat-x;
+  filter: drop-shadow(0 -6px 10px color-mix(in srgb, var(--bulb-warm) 40%, transparent));
 }
 
-.usher { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+/* Ambient life layer sits BEHIND the door flats, so nothing ever covers a label. */
+.ambient { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.ambient__sneak { position: absolute; left: 0; top: 46%; opacity: 0; }
+.ambient__ladder { position: absolute; left: 0; top: 0; width: 8rem; height: 3.3rem; }
+
+/* ---------- Usher ---------- */
+.usher { position: relative; z-index: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-3); }
+.usher .ghost-svg { width: 72px; height: auto; flex: none; }
 .usher__bubble {
-  background: var(--bone); color: var(--ink-black);
-  border-radius: 12px; padding: var(--space-2) var(--space-3); font-size: var(--step--1);
-  position: relative; max-width: 16rem;
+  background: var(--paper); color: var(--paper-ink);
+  border: 2px solid var(--paper-ink); border-radius: 14px; padding: var(--space-2) var(--space-3);
+  font-size: var(--step--1); position: relative; max-width: 30rem;
+  box-shadow: 4px 4px 0 var(--ink-deep);
 }
 .usher__bubble::before {
-  content: ''; position: absolute; left: 1.5rem; bottom: 100%;
-  border: 8px solid transparent; border-bottom-color: var(--bone);
+  content: ''; position: absolute; left: -18px; top: 50%; margin-top: -9px;
+  border: 9px solid transparent; border-right-color: var(--paper-ink);
 }
 .usher__line { margin: 0 0 var(--space-1); }
-.usher__link { color: var(--curtain-shadow); font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
-.usher__link:hover { color: var(--ink-black); }
-.usher .ghost-svg { order: -1; }
+.usher__link { color: var(--paper-accent); font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
+.usher__link:hover { color: var(--paper-ink); }
+.usher__link:focus-visible { outline-color: var(--paper-ink); }
 
-.doors { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+/* ---------- Doors: cardboard flats with keyholes ---------- */
+.doors { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); align-items: end; }
+.doors__item:nth-child(1) { --tilt: -1.4deg; }
+.doors__item:nth-child(2) { --tilt: 0.8deg; }
+.doors__item:nth-child(3) { --tilt: -0.6deg; }
+.doors__item:nth-child(4) { --tilt: 1.2deg; }
 .door {
   all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
-  display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); justify-items: center;
+  position: relative; display: grid; grid-template-rows: auto auto auto; gap: var(--space-2); justify-items: center; padding-top: 1.4rem;
   color: var(--bone); text-align: center; border-radius: var(--radius); padding: var(--space-1);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform var(--dur-med) var(--ease-out);
 }
-.door:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.door:hover, .door:focus-visible { transform: rotate(0deg) translateY(-4px); }
+.door:active { transform: rotate(0deg) translateY(-1px) scale(0.98); }
+.door:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
 
 .marquee {
   position: relative; display: grid; gap: 2px; width: 100%; min-height: 5.4rem; align-content: center;
-  padding: var(--space-2) var(--space-2) var(--space-2);
+  padding: var(--space-2);
   background: var(--ink-black); border: 2px solid var(--bulb-warm); border-radius: 4px;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--bulb-warm) 25%, transparent);
+  box-shadow: 4px 4px 0 var(--ink-deep), 0 0 14px color-mix(in srgb, var(--bulb-warm) 25%, transparent);
 }
 .marquee__bulbs {
   position: absolute; inset: -5px; pointer-events: none; border-radius: 6px;
   background: radial-gradient(circle, var(--bulb-warm) 0 2px, transparent 2.5px) 0 0 / 12px 12px;
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  padding: 4px; opacity: 0.7;
+  padding: 4px; opacity: 0.6; transition: opacity var(--dur-fast);
 }
-.marquee__genre { font-family: var(--font-display); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.1em; color: var(--bone-dim); }
+.marquee__genre { font-family: var(--font-display); font-size: var(--step--1); overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bone-dim); }
 .marquee__url { font-family: var(--font-mono); font-size: var(--step--1); color: var(--bone); overflow-wrap: anywhere; }
 
 .door__frame {
-  position: relative; display: block; width: min(100%, 9rem); aspect-ratio: 3 / 5;
-  background: linear-gradient(180deg, var(--wood-light), var(--wood));
-  border: 6px solid var(--curtain-deep); border-bottom: 0; border-radius: 48% 48% 0 0 / 22% 22% 0 0;
-  box-shadow: inset 0 0 0 2px var(--ink-black), 0 -4px 30px color-mix(in srgb, var(--ink-black) 80%, transparent);
-  transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
+  position: relative; display: block; width: min(100%, 8.6rem); aspect-ratio: 3 / 5;
+  border: 7px solid var(--curtain-deep); border-bottom: 0; border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+  background: var(--ink-deep);
+  box-shadow: 6px 0 0 var(--ink-deep), inset 0 0 0 2px var(--ink-black);
+}
+.door__inside {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(ellipse 80% 50% at 50% 100%, color-mix(in srgb, var(--bulb-warm) 55%, transparent), transparent 70%), var(--ink-deep);
+}
+.door__leaf {
+  position: absolute; inset: 0; border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+  background:
+    linear-gradient(90deg, transparent 96%, color-mix(in srgb, var(--ink-black) 40%, transparent) 96%),
+    linear-gradient(180deg, var(--wood-light), var(--wood));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bone) 12%, transparent);
   transform-origin: 0 50%;
+  transform: perspective(500px) rotateY(0deg);
+  transition: transform var(--dur-med) var(--ease-out);
 }
-.door__panel { position: absolute; inset: 42% 16% 10%; border: 2px solid color-mix(in srgb, var(--ink-black) 50%, transparent); border-radius: 3px; }
-.door__window {
-  position: absolute; left: 30%; right: 30%; top: 14%; height: 18%; border-radius: 50% 50% 6px 6px;
-  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--phosphor) 35%, transparent), var(--ink-black) 70%);
-  border: 2px solid var(--ink-black);
+.door__panel { position: absolute; inset: 56% 16% 8%; border: 2px solid color-mix(in srgb, var(--ink-black) 45%, transparent); border-radius: 3px; }
+.door__keyhole {
+  position: absolute; left: 50%; top: 13%; width: 46%; transform: translateX(-50%);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--bulb-warm) 35%, transparent));
 }
-.door__knob { position: absolute; right: 12%; top: 58%; width: 9px; height: 9px; border-radius: 50%; background: var(--bulb-warm); }
-.door__hint { font-style: italic; font-size: var(--step--1); color: var(--bone-dim); min-height: 2.6em; }
+.keyhole { display: block; width: 100%; height: auto; }
+.door__knob { position: absolute; right: 11%; top: 60%; width: 10px; height: 10px; border-radius: 50%; background: var(--bulb-warm); box-shadow: 0 0 6px var(--bulb-warm); }
+.door__spill {
+  position: absolute; left: 4%; right: 4%; bottom: -12px; height: 16px; pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, color-mix(in srgb, var(--bulb-warm) 70%, transparent), transparent 75%);
+  opacity: 0.55;
+  animation: spill-flicker 4.6s steps(1, end) infinite;
+}
+.doors__item:nth-child(2) .door__spill { animation-delay: -1.3s; }
+.doors__item:nth-child(3) .door__spill { animation-delay: -2.9s; }
+.doors__item:nth-child(4) .door__spill { animation-delay: -0.7s; }
+@keyframes spill-flicker {
+  0%, 100% { opacity: 0.55; }
+  37% { opacity: 0.7; }
+  40% { opacity: 0.45; }
+  43% { opacity: 0.68; }
+  78% { opacity: 0.5; }
+}
+.door__hint { font-style: italic; font-size: var(--step--1); color: var(--bone-dim); min-height: 2.6em; transition: color var(--dur-fast); }
 .door__badge {
-  font-family: var(--font-display); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em;
+  position: absolute; z-index: 1; top: -0.2rem; left: 50%; transform: translate(-50%, -100%) rotate(-2deg); white-space: nowrap;
+  font-family: var(--font-display); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
   background: var(--accent); color: var(--on-accent); padding: 0.15em 0.6em; border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--ink-deep);
 }
-.door:hover .door__frame, .door:focus-visible .door__frame { transform: perspective(500px) rotateY(-14deg); box-shadow: inset 0 0 0 2px var(--ink-black), 18px 0 30px color-mix(in srgb, var(--phosphor) 18%, transparent); }
 
-.door--visitor .marquee { border-color: var(--accent); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* Door reacts to hover / focus: the leaf swings, light pours out, bulbs brighten. */
+.door:hover .door__leaf, .door:focus-visible .door__leaf { transform: perspective(500px) rotateY(-34deg); }
+.door:hover .door__spill, .door:focus-visible .door__spill { opacity: 1; animation: none; }
+.door:hover .marquee__bulbs, .door:focus-visible .marquee__bulbs { opacity: 1; }
+.door:hover .door__hint, .door:focus-visible .door__hint { color: var(--bone); }
+
+.door--visitor .marquee { border-color: var(--accent); box-shadow: 4px 4px 0 var(--ink-deep), 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent); }
 .door--visitor .marquee__url { color: var(--bone); font-weight: 700; text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
 .door--visitor .marquee__bulbs { animation: bulbs-chase 1.2s steps(2) infinite; opacity: 1; }
 @keyframes bulbs-chase { to { background-position: 6px 0; } }
-
-.door--rehearsal .door__window { background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bulb-warm) 30%, transparent), var(--ink-black) 70%); }
 .door--rehearsal .marquee { border-style: dashed; }
+.door--rehearsal .door__spill { opacity: 0.3; }
 
+/* Keyhole glimpses: one tiny loop per play */
+.kh-bob { animation: kh-bob 1.6s var(--ease-drift) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kh-bob { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-3px) scale(0.96, 1.05); } }
+.kh-note { animation: kh-note 2.2s ease-out infinite; }
+@keyframes kh-note { from { transform: translate(0, 4px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(4px, -16px); opacity: 0; } }
+.kh-spot { animation: kh-spot 3.4s var(--ease-drift) infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes kh-spot { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.kh-gavel { animation: kh-gavel 1.4s cubic-bezier(0.7, 0, 0.84, 0) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kh-gavel { 0%, 55% { transform: rotate(-38deg); } 70% { transform: rotate(8deg); } 100% { transform: rotate(-38deg); } }
+.kh-dial { animation: kh-dial 3s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes kh-dial { 0% { transform: rotate(0); } 30% { transform: rotate(140deg); } 55% { transform: rotate(60deg); } 100% { transform: rotate(360deg); } }
+.kh-laser { animation: kh-laser 2.4s steps(2) infinite; }
+@keyframes kh-laser { 50% { opacity: 0.3; } }
+.kh-steam { animation: kh-steam 2.6s ease-out infinite; }
+@keyframes kh-steam { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-22px); opacity: 0; } }
+
+/* ---------- Ghost light + exit ---------- */
 .hallway__end { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .exit-sign {
   font-family: var(--font-display); font-weight: 700; letter-spacing: 0.2em; font-size: var(--step--1);
   color: var(--phosphor); border: 2px solid var(--phosphor); padding: 0.1em 0.5em; border-radius: 3px;
-  text-shadow: 0 0 8px var(--phosphor);
+  text-shadow: 0 0 8px var(--phosphor); background: var(--ink-black);
 }
-.ghost-light { all: unset; cursor: pointer; display: block; width: 3.4rem; min-height: var(--tap); border-radius: var(--radius); padding: var(--space-1); }
+.ghost-light { all: unset; cursor: pointer; display: block; width: 3.6rem; min-height: var(--tap); border-radius: var(--radius); padding: var(--space-1); }
 .ghost-light:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .ghost-light__art { display: block; width: 100%; height: auto; overflow: visible; }
-.ghost-light__halo { fill: var(--bulb-warm); opacity: 0.18; transition: opacity var(--dur-slow); }
-.ghost-light__bulb { fill: var(--bulb-warm); filter: drop-shadow(0 0 10px var(--bulb-warm)); transition: fill var(--dur-slow), filter var(--dur-slow); }
+.ghost-light__halo { fill: var(--bulb-warm); opacity: 0.2; animation: light-flicker 7s steps(1, end) infinite; }
+.ghost-light__bulb { fill: var(--bulb-warm); filter: drop-shadow(0 0 10px var(--bulb-warm)); animation: bulb-flicker 7s steps(1, end) infinite; }
 .ghost-light__cage { fill: none; stroke: var(--bone-dim); stroke-width: 2; }
 .ghost-light__pole, .ghost-light__base { fill: var(--bone-dim); }
-.ghost-light:hover .ghost-light__halo { opacity: 0.32; }
+.ghost-light:hover .ghost-light__halo { opacity: 0.36; }
+@keyframes light-flicker { 0%, 100% { opacity: 0.2; } 61% { opacity: 0.12; } 62% { opacity: 0.24; } 64% { opacity: 0.1; } 66% { opacity: 0.22; } }
+@keyframes bulb-flicker { 0%, 100% { opacity: 1; } 61% { opacity: 0.7; } 62% { opacity: 1; } 64% { opacity: 0.6; } 66% { opacity: 1; } }
 
-.hallway__sneak {
-  position: absolute; z-index: 1; bottom: 18%; left: -60px; opacity: 0.55; pointer-events: none;
-  animation: sneak 22s linear 3s infinite;
+/* ---------- Opening curtain ---------- */
+.stage-curtain {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  display: grid; place-items: center;
+  background: var(--velvet), var(--curtain-deep);
+  box-shadow: inset 0 -24px 30px var(--ink-deep);
 }
-@keyframes sneak {
-  0% { transform: translateX(0) translateY(0); }
-  45% { transform: translateX(55vw) translateY(-8px); }
-  50% { transform: translateX(55vw) translateY(-8px) scaleX(-1); }
-  100% { transform: translateX(-10vw) translateY(0) scaleX(-1); }
+.stage-curtain__title {
+  font: 700 var(--step-3) / 1 var(--font-display); text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bulb-warm); text-shadow: 0 0 20px color-mix(in srgb, var(--bulb-warm) 60%, transparent), 3px 3px 0 var(--ink-deep);
 }
 
 /* ---------- Lights out: the hidden discovery ---------- */
-:root[data-lights='out'] body { background: var(--ink-deep); }
+:root[data-lights='out'] body, :root[data-lights='out'] .theatre { background: var(--ink-deep); }
 :root[data-lights='out'] .hallway__scene { background: var(--ink-deep); }
 :root[data-lights='out'] .door { filter: brightness(0.35); }
 :root[data-lights='out'] .door:focus-visible { filter: brightness(0.8); }
-:root[data-lights='out'] .usher { filter: brightness(0.5); }
-:root[data-lights='out'] .ghost-light__bulb { fill: var(--wood); filter: none; }
-:root[data-lights='out'] .ghost-light__halo { opacity: 0; }
-:root[data-lights='out'] .hallway__sneak { display: none; }
+:root[data-lights='out'] .usher .ghost-svg, :root[data-lights='out'] .hallway__footlights, :root[data-lights='out'] .theatre__curtain { filter: brightness(0.45); }
+:root[data-lights='out'] .ghost-light__bulb { fill: var(--wood); filter: none; animation: none; }
+:root[data-lights='out'] .ghost-light__halo { opacity: 0; animation: none; }
+:root[data-lights='out'] .ambient { display: none; }
 
 .secret {
-  position: relative; z-index: 3; grid-column: 1 / -1;
+  position: relative; z-index: 3; grid-column: 1 / -1; grid-row: 1;
   text-align: center; padding: var(--space-3);
-  border: 1px dashed var(--phosphor-dim); border-radius: var(--radius);
+  border: 1px dashed var(--phosphor-dim); border-radius: var(--radius); background: var(--ink-deep);
 }
 .secret__title { font-family: var(--font-display); font-size: var(--step-1); color: var(--phosphor); margin-bottom: var(--space-2); }
 .secret__text { color: var(--bone); max-width: 56ch; margin: var(--space-2) auto 0; }
@@ -201,45 +375,44 @@ main { max-width: 72rem; margin: 0 auto; padding: var(--space-3) var(--space-3) 
 }
 
 /* ---------- Rehearsal + reviews ---------- */
-.rehearsal { background: var(--surface); border: 1px dashed var(--bulb-warm); border-radius: var(--radius); padding: var(--space-4); }
+.rehearsal { background: var(--surface); border: 2px dashed var(--bulb-warm); border-radius: var(--radius); padding: var(--space-4); box-shadow: 8px 8px 0 var(--ink-deep); }
 .rehearsal__svg { display: block; width: min(100%, 26rem); height: auto; margin: var(--space-3) auto; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bulb-warm) 16%, transparent), var(--ink-black) 75%); border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; border: 6px solid var(--wood); }
 .rehearsal__script { fill: var(--bone); stroke: var(--ink-black); }
 .rehearsal__ghost--0 .ghost__body { animation: ghost-drift 2.2s var(--ease-drift) infinite alternate; }
 .rehearsal__ghost--2 .ghost__body { animation: rehearse-argue 1.4s ease-in-out infinite; }
 @keyframes rehearse-argue { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateX(4px); } }
 
-.reviews-wall { margin-top: var(--space-4); background: var(--surface); border-radius: var(--radius); border: 1px solid var(--curtain-deep); }
+.reviews-wall { margin-top: var(--space-4); background: var(--surface); border: 2px solid var(--curtain-deep); box-shadow: 6px 6px 0 var(--ink-deep); }
 .reviews-wall summary { cursor: pointer; padding: var(--space-3); min-height: var(--tap); font-family: var(--font-display); }
 .reviews-wall__list { margin: 0; padding: 0 var(--space-4) var(--space-3); }
 .reviews-wall__list li { margin-bottom: var(--space-2); }
 .reviews-wall__genre { font-family: var(--font-display); color: var(--accent); }
 
+.hallway__play { scroll-margin-top: calc(var(--bar-h) + var(--space-3)); }
+
 /* ---------- Caption bar ---------- */
 .caption-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0;
+  min-height: var(--caption-h);
   padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--ink-black) 94%, transparent);
-  border-top: 1px solid var(--curtain-deep);
+  background: var(--ink-deep);
+  border-top: 2px solid var(--curtain-deep);
   color: var(--bone); font-style: italic; font-size: var(--step--1); text-align: center;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 900px) {
-  .hallway__scene { grid-template-columns: 1fr; padding: var(--space-5) var(--space-3) var(--space-3); }
-  .usher { flex-direction: row; align-items: center; }
-  .usher .ghost-svg { width: 64px; height: auto; }
+@media (max-width: 959px) {
+  .theatre__house { grid-template-columns: minmax(0, 1fr); }
+  .playbill { position: relative; top: 0; transform: none; }
+  .hallway { min-height: 0; }
+  .hallway__scene { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .theatre { padding-inline: calc(var(--curtain-w) + var(--space-2)); }
+  .playbill { padding-inline: var(--space-3); }
+  .playbill__band { margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
+  .hallway__scene { grid-template-columns: minmax(0, 1fr); padding: 5rem var(--space-3) 2.6rem; gap: var(--space-3); box-shadow: 6px 6px 0 var(--ink-deep); }
   .hallway__end { flex-direction: row; justify-content: flex-end; }
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
+  .door__frame { width: min(100%, 7.5rem); }
 }
-@media (max-width: 560px) {
-  .doors { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
-  .door__frame { width: min(100%, 7rem); }
-}
-
-/* ---------- Motion off ---------- */
-:root[data-motion='off'] .hallway__sneak,
-:root[data-motion='off'] .door--visitor .marquee__bulbs,
-:root[data-motion='off'] .secret__ghost .ghost__body,
-:root[data-motion='off'] .rehearsal__ghost--0 .ghost__body,
-:root[data-motion='off'] .rehearsal__ghost--2 .ghost__body { animation: none; }
-:root[data-motion='off'] .door__frame { transition: none; }
-:root[data-motion='off'] .hallway__sneak { display: none; }

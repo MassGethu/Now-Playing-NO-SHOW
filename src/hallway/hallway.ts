@@ -1,12 +1,15 @@
 import { play as playSound } from '../engine/audio.ts';
 import { caption } from '../engine/captions.ts';
+import { isReducedMotion } from '../engine/motion.ts';
 import { mountPlay, type PlayHandle } from '../engine/engine.ts';
 import { allReviews } from '../engine/reviews.ts';
 import { el, truncatePath } from '../engine/text.ts';
 import type { Genre } from '../engine/types.ts';
 import { createGhostSvg } from '../shared/ghost.ts';
 import { svg } from '../shared/svg.ts';
-import { assignDoors, GENRE_INFO, type DoorInfo } from './doors.ts';
+import { startAmbient } from './ambient.ts';
+import { assignDoors, GENRE_INFO, GENRES, type DoorInfo } from './doors.ts';
+import { keyhole } from './keyholes.ts';
 import { ghostLightFound, markGhostLightFound, seatLabels, type Memory } from './memory.ts';
 import { isPlayReady, loadPlay } from './registry.ts';
 import type { Suggestion } from './suggest.ts';
@@ -47,9 +50,13 @@ function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement)
   }, [
     marquee,
     el('span', { className: 'door__frame', attrs: { 'aria-hidden': 'true' } }, [
-      el('span', { className: 'door__panel' }),
-      el('span', { className: 'door__window' }),
-      el('span', { className: 'door__knob' }),
+      el('span', { className: 'door__inside' }),
+      el('span', { className: 'door__leaf' }, [
+        el('span', { className: 'door__panel' }),
+        el('span', { className: 'door__keyhole' }, [keyhole(door.genre)]),
+        el('span', { className: 'door__knob' }),
+      ]),
+      el('span', { className: 'door__spill' }),
     ]),
     el('span', { className: 'door__hint', text: ready ? GENRE_INFO[door.genre].hint : 'Rehearsal in progress' }),
     door.isVisitor ? el('span', { className: 'door__badge', text: 'Your page, in lights' }) : null,
@@ -127,37 +134,69 @@ function rehearsal(door: DoorInfo, onBack: () => void): HTMLElement {
   ]);
 }
 
+/** Opening curtain: rises once (≤1.5 s), skippable by any input, absent with motion off. Never blocks clicks. */
+function curtainRise(stage: HTMLElement): void {
+  const root = document.documentElement;
+  if (isReducedMotion()) {
+    root.dataset.curtain = 'up';
+    return;
+  }
+  const curtain = el('div', { className: 'stage-curtain', attrs: { 'aria-hidden': 'true' } }, [
+    el('span', { className: 'stage-curtain__title', text: 'Now Playing' }),
+  ]);
+  stage.append(curtain);
+  const anim = curtain.animate(
+    [{ transform: 'translateY(0)' }, { transform: 'translateY(2%)', offset: 0.12 }, { transform: 'translateY(-104%)' }],
+    { duration: 1200, delay: 200, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' },
+  );
+  const skip = () => anim.finish();
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+  for (const e of events) window.addEventListener(e, skip, { once: true, passive: true });
+  void anim.finished
+    .catch(() => undefined)
+    .then(() => {
+      curtain.remove();
+      root.dataset.curtain = 'up';
+      for (const e of events) window.removeEventListener(e, skip);
+    });
+}
+
 export function mountHallway({ host, path, memory, suggestion }: HallwayOptions): void {
-  const doors = assignDoors(path);
+  const ready = GENRES.filter(isPlayReady);
+  const doors = assignDoors(path, ready);
   const scene = el('div', { className: 'hallway__scene' });
   const view = el('div', { className: 'hallway__view' });
   let play: PlayHandle | null = null;
   let lastDoor: HTMLButtonElement | null = null;
+  let stopAmbient: (() => void) | null = null;
 
   const usher = createGhostSvg({ expression: memory.visits >= 2 ? 'offended' : 'neutral', accessory: 'cap', size: 88 });
-  usher.svg.classList.add('ghost--drift');
+  usher.svg.classList.add('ghost--drift', 'usher__ghost');
   const usherSays = el('p', { className: 'usher__line' }, [el('strong', { text: 'The Usher: ' }), el('span', { text: usherLine(memory, suggestion) })]);
   const usherLink = el('a', { className: 'usher__link', text: `Take me to ${suggestion.route.label}`, attrs: { href: suggestion.route.path } });
 
   const doorList = el('ul', { className: 'doors', attrs: { 'aria-label': 'Four doors, four shows' } }, doors.map((d) => buildDoor(d, open)));
   const secret = secretScene();
-  const sneak = createGhostSvg({ expression: 'panicked', size: 40 });
-  sneak.svg.classList.add('hallway__sneak');
 
   scene.append(
+    el('div', { className: 'hallway__gallery', attrs: { 'aria-hidden': 'true' } }),
     el('div', { className: 'usher' }, [usher.svg, el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]),
     doorList,
     el('div', { className: 'hallway__end' }, [ghostLight(toggleLight), el('span', { className: 'exit-sign', attrs: { 'aria-hidden': 'true' }, text: 'EXIT' })]),
-    sneak.svg,
+    el('div', { className: 'hallway__footlights', attrs: { 'aria-hidden': 'true' } }),
     secret,
   );
   view.append(scene, reviewsWall());
   host.append(view);
+  stopAmbient = startAmbient(scene);
+  curtainRise(scene);
 
   function showHallway(): void {
     play?.destroy();
     play = null;
     view.replaceChildren(scene, reviewsWall());
+    stopAmbient?.();
+    stopAmbient = startAmbient(scene);
     caption('You are back in the hallway. The doors creak politely.');
     lastDoor?.focus();
   }
@@ -166,6 +205,7 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
     lastDoor = btn;
     playSound('click');
     if (!isPlayReady(door.genre)) {
+      stopAmbient?.();
       view.replaceChildren(rehearsal(door, showHallway));
       caption(`Rehearsal in progress for ${door.label}. Someone is holding the script upside down.`);
       view.querySelector<HTMLElement>('h2')?.focus();
@@ -174,6 +214,7 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
     btn.setAttribute('aria-busy', 'true');
     const script = await loadPlay(door.genre).catch(() => null);
     btn.removeAttribute('aria-busy');
+    stopAmbient?.();
     if (!script) {
       view.replaceChildren(rehearsal(door, showHallway));
       return;

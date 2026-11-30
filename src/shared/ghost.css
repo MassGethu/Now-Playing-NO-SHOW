@@ -5,7 +5,4 @@
   from { transform: translateY(0) scale(1, 1); }
   to { transform: translateY(-6px) scale(0.98, 1.03); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ghost--drift .ghost__body { animation: none; }
-}
-:root[data-motion='off'] .ghost--drift .ghost__body { animation: none; }
+/* Reduced motion is handled globally in base.css (data-motion attribute, OS fallback). */

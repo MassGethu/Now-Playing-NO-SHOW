@@ -96,9 +96,68 @@ for (const w of WIDTHS) {
     const check = watchErrors(page);
     await page.goto('/deep/lost/page');
     await expect(page.locator('.door')).toHaveCount(4);
+    await page.waitForFunction(() => document.documentElement.dataset.curtain === 'up');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, 'no horizontal scroll').toBe(false);
     await shoot(page, `hallway-${w.label}`);
     check();
   });
 }
+
+test('the playbill notice comes first and is visible on load, with Home, path and suggestion', async ({ page }) => {
+  await page.goto('/abuot');
+  const first = await page.evaluate(() => document.querySelector('main')?.querySelector('section')?.className ?? '');
+  expect(first).toContain('playbill');
+  await expect(page.locator('.playbill')).toBeInViewport();
+  await expect(page.locator('.playbill .btn--ticket')).toHaveAttribute('href', '/');
+  await expect(page.locator('#requested-path')).toHaveText('/abuot');
+  await expect(page.locator('#suggest-link')).toHaveAttribute('href', '/about/');
+});
+
+test('the visitor door always opens a finished play', async ({ page }) => {
+  for (const path of ['/a', '/bb', '/ccc', '/deep/lost/page', '/ghost', '/x/y/z']) {
+    await page.goto(path);
+    await expect(page.locator('.door--visitor')).toHaveCount(1);
+    await expect(page.locator('.door--visitor')).not.toHaveClass(/door--rehearsal/);
+  }
+});
+
+test('every door has a looping keyhole glimpse', async ({ page }) => {
+  await page.goto('/ghost');
+  await expect(page.locator('.door .keyhole')).toHaveCount(4);
+});
+
+const cssRunning = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => getComputedStyle(document.querySelector('.ghost-light__bulb') as Element).animationName !== 'none');
+
+test('Motion toggle overrides the OS: OS reduce + toggle on → hallway and play animate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/ghost');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  expect(await cssRunning(page)).toBe(false);
+  await page.locator('[data-control="motion"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
+  expect(await cssRunning(page)).toBe(true);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
+  await page.locator('.door--visitor').click();
+  await page.locator('.choice').first().click();
+  await expect.poll(() => page.evaluate(() => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().duration !== 'auto' && Number(a.effect?.getTiming().duration) > 300))).toBe(true);
+});
+
+test('Motion toggle overrides the OS: OS full motion + toggle off → everything still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/ghost');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
+  expect(await cssRunning(page)).toBe(true);
+  await page.locator('[data-control="motion"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  expect(await cssRunning(page)).toBe(false);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  await expect(page.locator('.stage-curtain')).toHaveCount(0);
+  await page.locator('.door--visitor').click();
+  await page.locator('.choice').first().click();
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+});

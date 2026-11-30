@@ -8,6 +8,17 @@
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#12090c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Set the motion mode before first paint: the on-page toggle (stored) wins over the OS setting.
+      (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try {
+          var v = JSON.parse(localStorage.getItem('nps:motion-reduced'));
+          if (typeof v === 'boolean') reduced = v;
+        } catch (e) { /* storage blocked: keep the OS setting */ }
+        document.documentElement.setAttribute('data-motion', reduced ? 'off' : 'on');
+      })();
+    </script>
   </head>
   <body class="house">
     <a class="skip-link" href="#error-title">Skip to the error message</a>
@@ -20,22 +31,28 @@
       </div>
     </header>
 
-    <main id="main">
-      <section class="error-panel" aria-labelledby="error-title">
-        <p class="error-panel__code" aria-hidden="true">404</p>
-        <div class="error-panel__body">
-          <h1 id="error-title" tabindex="-1">This page doesn’t exist.</h1>
-          <p class="error-panel__explain">
-            There is no page at <code id="requested-path" class="error-panel__path">this address</code>.
-            The link may be old or mistyped. Nothing is wrong on your side, and nothing is broken.
+    <main id="main" class="theatre">
+      <div class="theatre__valance" aria-hidden="true"></div>
+      <div class="theatre__curtain theatre__curtain--left" aria-hidden="true"></div>
+      <div class="theatre__curtain theatre__curtain--right" aria-hidden="true"></div>
+
+      <div class="theatre__house">
+        <section class="playbill error-panel" aria-labelledby="error-title">
+          <p class="playbill__band" aria-hidden="true"><span>Playbill</span><span>No. 404</span></p>
+          <p class="playbill__presents" aria-hidden="true">The Ghost Light Theatre regrets to announce</p>
+          <p class="playbill__code error-panel__code" aria-hidden="true">404</p>
+          <h1 id="error-title" class="playbill__title" tabindex="-1">This page doesn’t exist.</h1>
+          <p class="playbill__explain error-panel__explain">
+            There is no page at <code id="requested-path" class="playbill__path error-panel__path">this address</code>.
+            The link may be old or mistyped. Nothing is wrong on your side.
           </p>
           <p class="visually-hidden">Full address requested: <span id="requested-path-full"></span></p>
-          <p class="error-panel__suggest" hidden><span id="suggest-text">Did you mean: </span><a id="suggest-link" href="/">Home</a></p>
-          <div class="error-panel__actions">
-            <a class="btn btn--home" href="/">Go to the home page</a>
+          <p class="playbill__suggest error-panel__suggest" hidden><span id="suggest-text">Did you mean: </span><a id="suggest-link" href="/">Home</a></p>
+          <div class="playbill__actions error-panel__actions">
+            <a class="btn btn--ticket" href="/">Go to the home page</a>
           </div>
-          <nav class="error-panel__nav" aria-label="Real pages on this site">
-            <p>Pages that do exist:</p>
+          <nav class="playbill__nav error-panel__nav" aria-label="Real pages on this site">
+            <p>Pages that do exist</p>
             <ul>
               <li><a href="/">Home</a></li>
               <li><a href="/programme/">Programme</a></li>
@@ -43,17 +60,17 @@
               <li><a href="/credits/">Credits</a></li>
             </ul>
           </nav>
-        </div>
-      </section>
+        </section>
 
-      <section class="hallway" aria-labelledby="hallway-title">
-        <div class="hallway__intro">
-          <h2 id="hallway-title">Meanwhile, in the Ghost Light Theatre…</h2>
-          <p>Every lost page gets a show. The ghosts have no script, because your page doesn’t exist. You are the stage manager. Entirely optional.</p>
-        </div>
-        <div id="hallway-host"></div>
-        <noscript><p>The theatre needs JavaScript for its shows. The links above work without it.</p></noscript>
-      </section>
+        <section class="hallway" aria-labelledby="hallway-title">
+          <div class="hallway__intro">
+            <h2 id="hallway-title">Meanwhile, in the hallway…</h2>
+            <p>Every lost page gets a show. The ghosts have no script, because your page doesn’t exist. You’re the stage manager. Entirely optional.</p>
+          </div>
+          <div id="hallway-host" class="hallway__host"></div>
+          <noscript><p>The theatre needs JavaScript for its shows. The links in the playbill work without it.</p></noscript>
+        </section>
+      </div>
     </main>
 
     <p class="caption-bar" id="caption-bar">[The ghost light hums. Somewhere, a door creaks.]</p>
