@@ -262,13 +262,13 @@ ${hats}
   </g>
 </g>
 <g data-part="strike-sign" style="opacity:0;${BOTTOM}">
-  <path d="M232 118 Q325 111 412 118 V151 Q325 158 232 151Z" fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
+  <path d="M216 118 Q322 111 428 118 V151 Q322 158 216 151Z" fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
   <text x="322" y="139" fill="#12090c" font-family="Georgia,serif" font-size="13" text-anchor="middle" font-weight="bold">UNDERPAID. OVERHAUNTED.</text>
 </g>
 <g data-part="steno-last-line" style="opacity:0;${BOTTOM}">
-  <path d="M454 219 H561 V259 H468 L455 250Z" fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
-  <text x="508" y="237" text-anchor="middle" fill="#12090c" font-size="11" font-family="monospace" font-weight="bold">AND THEN</text>
-  <text x="508" y="251" text-anchor="middle" fill="#12090c" font-size="11" font-family="monospace" font-weight="bold">EVERYONE LEFT.</text>
+  <path d="M418 219 H521 V255 Q501 262 481 260 H432 L418 250Z" fill="#f1e6d6" stroke="#12090c" stroke-width="2"/>
+  <text x="469.5" y="237" text-anchor="middle" fill="#12090c" font-size="11" font-family="monospace" font-weight="bold">AND THEN</text>
+  <text x="469.5" y="251" text-anchor="middle" fill="#12090c" font-size="11" font-family="monospace" font-weight="bold">EVERYONE LEFT.</text>
 </g>
 <g data-part="court-dim" style="opacity:0">
   <path d="M0 32 H640 V331 H0Z" fill="#0a0507"/>
