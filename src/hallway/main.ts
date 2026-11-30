@@ -31,10 +31,20 @@ const suggestText = document.getElementById('suggest-text');
 if (suggestLink && suggestText) {
   suggestLink.href = suggestion.route.path;
   suggestLink.textContent = suggestion.route.label;
-  suggestText.textContent = suggestion.confident ? 'Did you mean: ' : 'Not sure where you were heading. Try: ';
+  suggestText.textContent = suggestion.confident ? 'Did you mean: ' : 'Try: ';
   suggestLink.parentElement?.removeAttribute('hidden');
+}
+
+// Keep --bar-h equal to the real house-bar height (it wraps on small screens),
+// so the intro layer and sticky offsets always sit just below Home.
+const bar = document.querySelector<HTMLElement>('.house-bar');
+if (bar) {
+  const setBar = () => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  setBar();
+  new ResizeObserver(setBar).observe(bar);
 }
 
 const memory = recordVisit(path);
 const host = document.getElementById('hallway-host');
-if (host) mountHallway({ host, path, memory, suggestion });
+const introHost = document.getElementById('intro-host');
+if (host && introHost) mountHallway({ host, introHost, path, memory, suggestion });

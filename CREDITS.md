@@ -12,6 +12,7 @@ Mandatory hackathon disclosure (containment gate 4). **Log every AI tool and thi
 | 2026-11-30 | Codex (OpenAI) | worker: play/heist | Wrote The Heist script, original SVG stage artwork and cue choreography, and verified the play in Chromium. |
 | 2026-11-30 | Codex (OpenAI) | worker: play/cooking | Authored the Haunted Kitchen set SVG for The Cooking Show. |
 | 2026-11-30 | Codex (OpenAI) | worker: play/cooking | Wrote The Cooking Show’s acts, dialogue, Bad Reviews, endings and stage animations, and verified the play in Chromium. |
+| 2026-11-30 | Claude Code (Anthropic, Claude Opus 5.5) + two parallel Claude Code sub-agents | lead + forks | Haunted lighting pass, ghost rest state, uncanny hallway events, opt-in ambient audio; the ghost-404 intro with the usher's push and pipe fall (sub-agent); the proscenium theatre view and reacting audience (sub-agent); integration, tests and deploys by the lead session. |
 
 ## Third-party assets
 

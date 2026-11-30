@@ -40,3 +40,16 @@ export const WIDTHS = [
   { label: '1024', width: 1024, height: 768 },
   { label: '1280', width: 1280, height: 800 },
 ] as const;
+
+/** Skip the intro if it is running, wait for the auto-entered show, then walk back out to the hallway. */
+export async function toHallway(page: Page): Promise<void> {
+  await skipIntro(page);
+  await page.locator('.play').waitFor({ timeout: 15_000 });
+  await page.locator('.play__exit').click();
+  await expect(page.locator('.door')).toHaveCount(4);
+}
+
+export async function skipIntro(page: Page): Promise<void> {
+  const skip = page.locator('#intro-host').getByRole('button', { name: /skip/i });
+  if (await skip.count()) await skip.click();
+}

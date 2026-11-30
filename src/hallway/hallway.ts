@@ -1,6 +1,5 @@
 import { play as playSound } from '../engine/audio.ts';
 import { caption } from '../engine/captions.ts';
-import { isReducedMotion } from '../engine/motion.ts';
 import { mountPlay, type PlayHandle } from '../engine/engine.ts';
 import { allReviews } from '../engine/reviews.ts';
 import { el, truncatePath } from '../engine/text.ts';
@@ -10,13 +9,16 @@ import { svg } from '../shared/svg.ts';
 import { startAmbient } from './ambient.ts';
 import { assignDoors, GENRE_INFO, GENRES, type DoorInfo } from './doors.ts';
 import { keyhole } from './keyholes.ts';
-import { loneSeat, portrait, shiftTagline, startIdleWatch } from './uncanny.ts';
+import { playIntro } from './intro.ts';
+import { loneSeat, portrait, startIdleWatch } from './uncanny.ts';
 import { ghostLightFound, markGhostLightFound, seatLabels, type Memory } from './memory.ts';
 import { isPlayReady, loadPlay } from './registry.ts';
 import type { Suggestion } from './suggest.ts';
 
 interface HallwayOptions {
   host: HTMLElement;
+  /** Full-viewport layer (below the house bar) for the intro sequence. */
+  introHost: HTMLElement;
   path: string;
   memory: Memory;
   suggestion: Suggestion;
@@ -138,34 +140,7 @@ function rehearsal(door: DoorInfo, onBack: () => void): HTMLElement {
   ]);
 }
 
-/** Opening curtain: rises once (≤1.5 s), skippable by any input, absent with motion off. Never blocks clicks. */
-function curtainRise(stage: HTMLElement): void {
-  const root = document.documentElement;
-  if (isReducedMotion()) {
-    root.dataset.curtain = 'up';
-    return;
-  }
-  const curtain = el('div', { className: 'stage-curtain', attrs: { 'aria-hidden': 'true' } }, [
-    el('span', { className: 'stage-curtain__title', text: 'Now Playing' }),
-  ]);
-  stage.append(curtain);
-  const anim = curtain.animate(
-    [{ transform: 'translateY(0)' }, { transform: 'translateY(2%)', offset: 0.12 }, { transform: 'translateY(-104%)' }],
-    { duration: 1200, delay: 200, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' },
-  );
-  const skip = () => anim.finish();
-  const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
-  for (const e of events) window.addEventListener(e, skip, { once: true, passive: true });
-  void anim.finished
-    .catch(() => undefined)
-    .then(() => {
-      curtain.remove();
-      root.dataset.curtain = 'up';
-      for (const e of events) window.removeEventListener(e, skip);
-    });
-}
-
-export function mountHallway({ host, path, memory, suggestion }: HallwayOptions): void {
+export function mountHallway({ host, introHost, path, memory, suggestion }: HallwayOptions): void {
   const ready = GENRES.filter(isPlayReady);
   const doors = assignDoors(path, ready);
   const scene = el('div', { className: 'hallway__scene' });
@@ -205,9 +180,25 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
   view.append(scene, reviewsWall());
   host.append(view);
   stopAmbient = startAmbient(scene);
-  curtainRise(scene);
   startIdleWatch();
-  shiftTagline();
+
+  // Every lost visitor gets pushed into their own show: the giant ghost-404
+  // intro, the usher's shove, the fall down the pipe, then the theatre.
+  // Skippable at any moment; with motion off it goes straight to the show.
+  const mine = doors.find((d) => d.isVisitor);
+  const mineBtn = scene.querySelector<HTMLButtonElement>(`.door[data-genre="${mine?.genre ?? ''}"]`);
+  if (mine && mineBtn && isPlayReady(mine.genre)) {
+    document.documentElement.dataset.intro = 'on';
+    playIntro({
+      host: introHost,
+      path,
+      genreLabel: mine.label,
+      onDone: () => {
+        delete document.documentElement.dataset.intro;
+        void open(mine, mineBtn, false);
+      },
+    });
+  }
 
   function showHallway(): void {
     play?.destroy();
@@ -222,7 +213,7 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
     lastDoor?.focus();
   }
 
-  async function open(door: DoorInfo, btn: HTMLButtonElement): Promise<void> {
+  async function open(door: DoorInfo, btn: HTMLButtonElement, byUser = true): Promise<void> {
     lastDoor = btn;
     opened.add(door.genre);
     btn.classList.remove('door--ajar');
@@ -249,8 +240,9 @@ export function mountHallway({ host, path, memory, suggestion }: HallwayOptions)
       seatLabels: seatLabels(memory),
       suggestion: { path: suggestion.route.path, label: suggestion.route.label },
       onExit: showHallway,
+      focusOnStart: byUser,
     });
-    playHost.scrollIntoView({ block: 'start' });
+    if (byUser) playHost.scrollIntoView({ block: 'start' });
   }
 
   function toggleLight(btn: HTMLButtonElement): void {

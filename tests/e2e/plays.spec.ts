@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GENRES } from '../../src/engine/types.ts';
-import { expectAccessible, shoot, watchErrors, WIDTHS } from './helpers.ts';
+import { expectAccessible, shoot, toHallway, watchErrors, WIDTHS } from './helpers.ts';
 
 /** Play one full performance: every gag once per act, then the advancing choice. */
 async function playThrough(page: Page, opts: { gags: boolean; skip: boolean }): Promise<void> {
@@ -39,6 +39,7 @@ for (const genre of GENRES) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const check = watchErrors(page);
       await page.goto('/some/lost/show');
+      await toHallway(page);
       const door = page.locator(`.door[data-genre="${genre}"]`);
       if (await door.evaluate((el) => el.classList.contains('door--rehearsal'))) {
         await door.click();
@@ -66,6 +67,7 @@ for (const genre of GENRES) {
     test(`${genre}: animated run with Skip`, async ({ page }) => {
       const check = watchErrors(page);
       await page.goto('/another/lost/show');
+      await toHallway(page);
       const door = page.locator(`.door[data-genre="${genre}"]`);
       test.skip(await door.evaluate((el) => el.classList.contains('door--rehearsal')), 'rehearsal in progress');
       await door.click();
@@ -79,6 +81,7 @@ for (const genre of GENRES) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         const check = watchErrors(page);
         await page.goto('/the/lost/premiere');
+        await toHallway(page);
         const door = page.locator(`.door[data-genre="${genre}"]`);
         test.skip(await door.evaluate((el) => el.classList.contains('door--rehearsal')), 'rehearsal in progress');
         await door.click();

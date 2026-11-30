@@ -18,6 +18,11 @@ export interface PlayContext {
   /** Leave the play and return to the hallway. */
   onExit: () => void;
   onEnding?: (ending: EndingId) => void;
+  /**
+   * Move keyboard focus to the play heading when Act 1 opens (default true).
+   * Pass false when the play starts without a user action, so focus isn't stolen.
+   */
+  focusOnStart?: boolean;
 }
 
 export interface PlayHandle {
@@ -55,12 +60,35 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
   const skipBtn = el('button', { className: 'btn play__skip', text: 'Skip animation', attrs: { type: 'button', hidden: '' } });
   const exitBtn = el('button', { className: 'btn play__exit', text: 'Back to the hallway', attrs: { type: 'button' } });
   const panel = el('div', { className: 'play__panel' }, [dialogue, choicesBox]);
+  const decor = (className: string) => el('div', { className, attrs: { 'aria-hidden': 'true' } });
 
-  const root = el('section', { className: `play play--${script.genre}`, attrs: { 'aria-labelledby': 'play-title' } }, [
-    el('header', { className: 'play__head' }, [marquee, heading, actLabel]),
-    el('div', { className: 'play__theatre' }, [stageBox, skipBtn, audience.root]),
+  // A real house: proscenium arch framing the set, the audience in front of it,
+  // and the stage manager's prompt desk at the side.
+  const proscenium = el('div', { className: 'proscenium' }, [
+    decor('proscenium__arch'),
+    el('div', { className: 'proscenium__opening' }, [
+      stageBox,
+      decor('proscenium__valance'),
+      decor('proscenium__drape proscenium__drape--left'),
+      decor('proscenium__drape proscenium__drape--right'),
+    ]),
+    decor('proscenium__apron'),
+  ]);
+  const desk = el('aside', { className: 'play__desk', attrs: { 'aria-label': 'Prompt desk' } }, [
+    el('p', { className: 'play__desk-head', attrs: { 'aria-hidden': 'true' } }, [el('span', { className: 'play__cue-light' }), el('span', { text: 'Prompt corner · Stage manager' })]),
+    audience.meta,
     panel,
     el('div', { className: 'play__foot' }, [exitBtn]),
+  ]);
+
+  const root = el('section', { className: `play play--${script.genre}`, attrs: { 'aria-labelledby': 'play-title' } }, [
+    el('div', { className: 'play__frame' }, [
+      el('div', { className: 'play__house' }, [
+        el('header', { className: 'play__head' }, [marquee, heading, actLabel]),
+        el('div', { className: 'play__theatre' }, [proscenium, skipBtn, audience.root]),
+      ]),
+      desk,
+    ]),
   ]);
   heading.id = 'play-title';
   host.replaceChildren(root);
@@ -126,7 +154,7 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     await perform(act.animation);
     busy = false;
     renderChoices(act);
-    heading.focus({ preventScroll: true });
+    if (i > 0 || ctx.focusOnStart !== false) heading.focus({ preventScroll: true });
   }
 
   async function choose(act: Act, choice: Choice): Promise<void> {

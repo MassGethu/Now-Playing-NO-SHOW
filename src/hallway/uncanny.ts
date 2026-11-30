@@ -93,23 +93,3 @@ export function startIdleWatch(ms = 20000): () => void {
     delete root.dataset.idle;
   };
 }
-
-/**
- * The decorative playbill line quietly changes its mind, once:
- * "doesn't exist" → "never existed". The real <h1> never changes.
- */
-export function shiftTagline(after = 14000): void {
-  const word = document.getElementById('tagline-word');
-  if (!word) return;
-  window.setTimeout(() => {
-    if (isReducedMotion()) {
-      word.textContent = 'never existed';
-      return;
-    }
-    const a = word.animate([{ opacity: 1 }, { opacity: 0.15 }, { opacity: 0.8 }, { opacity: 0 }], { duration: 700, easing: 'steps(4, end)' });
-    void a.finished.then(() => {
-      word.textContent = 'never existed';
-      word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
-    }, () => undefined);
-  }, after);
-}
