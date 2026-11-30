@@ -301,8 +301,22 @@ export function mountPlay(host: HTMLElement, script: PlayScript, ctx: PlayContex
     const back = el('button', { className: 'btn', text: 'Back to the hallway', attrs: { type: 'button' } });
     back.addEventListener('click', () => ctx.onExit());
     const endHeading = el('h3', { className: 'play__ending', text: ending.title, attrs: { tabindex: '-1' } });
-    panel.append(el('div', { className: 'play__curtain' }, [endHeading, usher, reviews, el('div', { className: 'play__actions' }, [replay, back])]));
+    const card = el('div', { className: 'play__curtain' }, [endHeading, usher, reviews, el('div', { className: 'play__actions' }, [replay, back])]);
+    panel.append(card);
     endHeading.focus();
+    if (!isReducedMotion() && typeof card.animate === 'function') {
+      // Peak-end: the verdict drops in like a sign on a rope, then the reviews are pinned up one by one.
+      // Transform only, so contrast and focus are unaffected.
+      card.style.transformOrigin = '50% 0';
+      card.animate(
+        [{ transform: 'translateY(-46px) rotate(-3deg)' }, { transform: 'translateY(6px) rotate(1.5deg)', offset: 0.55 }, { transform: 'translateY(-2px) rotate(-0.6deg)', offset: 0.8 }, { transform: 'none' }],
+        { duration: 820, easing: 'ease-out' },
+      );
+      endHeading.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(0.96)', offset: 0.6 }, { transform: 'none' }], { duration: 620, delay: 260, easing: 'ease-out', fill: 'backwards' });
+      card.querySelectorAll<HTMLElement>('.play__reviews li').forEach((li, i) => {
+        li.animate([{ transform: 'translateX(-14px) rotate(-2deg)' }, { transform: 'none' }], { duration: 380, delay: 520 + Math.min(i, 6) * 60, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+      });
+    }
   }
 
   const handle: PlayHandle = {
