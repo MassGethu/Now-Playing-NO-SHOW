@@ -4,29 +4,130 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Programme · Now Playing: No Show</title>
+    <meta name="description" content="Four shows, four genres, all performed badly by ghosts at the Ghost Light Theatre." />
     <meta name="theme-color" content="#12090c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="lobby">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="site">
-      <nav class="site-nav" aria-label="Site">
-        <a href="/">Home</a>
-        <a href="/programme/" aria-current="page">Programme</a>
-        <a href="/about/">About</a>
-        <a href="/credits/">Credits</a>
+    <div class="lobby__valance" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--left" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--right" aria-hidden="true"></div>
+
+    <header class="lobby-bar">
+      <a class="lobby-bar__brand" href="/">Ghost Light <span>Theatre</span></a>
+      <nav class="lobby-nav" aria-label="Site">
+        <ul>
+          <li><a href="/">Lobby</a></li>
+          <li><a href="/programme/" aria-current="page">Programme</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/credits/">Credits</a></li>
+        </ul>
       </nav>
-      <main id="main">
-        <h1>The programme</h1>
-        <p>Four doors, four genres. The title of every show is a lost URL, and one door always carries yours.</p>
-        <div class="site-card"><h2>The Musical</h2><p>The cast must sing a show about the missing page. Nobody knows the words.</p></div>
-        <div class="site-card"><h2>The Courtroom Drama</h2><p>The missing page is on trial for disappearing. You manage the courtroom.</p></div>
-        <div class="site-card"><h2>The Heist</h2><p>The cast attempts to steal the missing page from a vault. The vault is empty.</p></div>
-        <div class="site-card"><h2>The Cooking Show</h2><p>The ghost chef bakes the missing page from scratch. The ingredients are HTML tags.</p></div>
-        <p>Shows still in rehearsal are marked “Rehearsal in progress” on their door.</p>
-      </main>
-      <p class="site-foot">The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: Haunted).</p>
-    </div>
+    </header>
+
+    <main id="main" class="lobby__main">
+      <h1 class="page-title">Tonight’s programme</h1>
+      <p class="page-lede">Four doors, four genres. The title of every show is a lost URL. Pick one, or get lost yourself and one door will carry your address.</p>
+
+      <div class="posters">
+        <article class="poster" aria-labelledby="p-musical" data-wake>
+          <div class="poster__art" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <rect width="320" height="180" fill="var(--ink-deep)" />
+              <rect y="140" width="320" height="40" fill="var(--wood)" />
+              <g class="v-spot"><path d="M160 0 110 150h100Z" fill="var(--bulb-warm)" opacity="0.18" /></g>
+              <text class="v-note" x="214" y="96" fill="var(--bulb-warm)" font-size="26">♪</text>
+              <text class="v-note v-note--2" x="236" y="110" fill="var(--bone-dim)" font-size="22">♫</text>
+            </svg>
+            <span class="poster__ghost poster__ghost--centre" data-ghost data-expr="smug" data-acc="bowtie" data-tone="bone" data-size="80"></span>
+          </div>
+          <div class="poster__body">
+            <p class="poster__kicker">A Musical</p>
+            <h2 id="p-musical">The Sound of 404</h2>
+            <p class="poster__url"><code>/the-sound-of-404</code></p>
+            <p class="poster__premise">The cast must sing a show about the missing page. Nobody knows the words, so you feed them lines and keep the spotlight on whoever is closest to the tune.</p>
+            <a class="poster__cta" href="/the-sound-of-404">See it<span class="visually-hidden">: The Sound of 404, a musical</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="poster" aria-labelledby="p-court" data-wake>
+          <div class="poster__art" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <rect width="320" height="180" fill="var(--ink-deep)" />
+              <rect x="150" y="96" width="130" height="64" fill="var(--wood)" />
+              <rect x="140" y="88" width="150" height="10" fill="var(--curtain-shadow)" />
+              <g class="v-gavel">
+                <rect x="222" y="58" width="36" height="16" rx="3" fill="var(--bone-dim)" />
+                <rect x="236" y="72" width="7" height="30" rx="2" fill="var(--bone-dim)" />
+              </g>
+              <rect y="160" width="320" height="20" fill="var(--wood)" opacity="0.6" />
+            </svg>
+            <span class="poster__ghost" data-ghost data-expr="offended" data-acc="wig" data-tone="bone" data-size="80"></span>
+          </div>
+          <div class="poster__body">
+            <p class="poster__kicker">A Courtroom Drama</p>
+            <h2 id="p-court">Terms and Conditions v2 FINAL</h2>
+            <p class="poster__url"><code>/terms-and-conditions-v2-FINAL</code></p>
+            <p class="poster__premise">The missing page stands trial for disappearing. You run the courtroom, present the evidence and decide which objections get sustained.</p>
+            <a class="poster__cta" href="/terms-and-conditions-v2-FINAL">See it<span class="visually-hidden">: Terms and Conditions v2 FINAL, a courtroom drama</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="poster" aria-labelledby="p-heist" data-wake>
+          <div class="poster__art" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <rect width="320" height="180" fill="var(--ink-deep)" />
+              <rect x="170" y="30" width="120" height="120" rx="8" fill="var(--ink-raised)" stroke="var(--bone-dim)" stroke-width="3" />
+              <g class="v-dial">
+                <circle cx="230" cy="90" r="30" fill="none" stroke="var(--bulb-warm)" stroke-width="4" />
+                <path d="M230 64v12M230 104v12M204 90h12M244 90h12" stroke="var(--bulb-warm)" stroke-width="3" />
+              </g>
+              <path class="v-laser" d="M0 128 320 60" stroke="var(--accent)" stroke-width="2" />
+              <path class="v-laser v-laser--2" d="M0 70 320 150" stroke="var(--accent)" stroke-width="2" />
+            </svg>
+            <span class="poster__ghost" data-ghost data-expr="panicked" data-acc="mask" data-tone="bone" data-size="80"></span>
+          </div>
+          <div class="poster__body">
+            <p class="poster__kicker">A Heist</p>
+            <h2 id="p-heist">Vault: Old Password</h2>
+            <p class="poster__url"><code>/vault/old-password</code></p>
+            <p class="poster__premise">The crew tries to steal the missing page from a vault. You call the timing, dodge the lasers and keep the lookout awake. The vault is empty.</p>
+            <a class="poster__cta" href="/vault/old-password">See it<span class="visually-hidden">: Vault: Old Password, a heist</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="poster" aria-labelledby="p-cook" data-wake>
+          <div class="poster__art" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <rect width="320" height="180" fill="var(--ink-deep)" />
+              <rect y="132" width="320" height="48" fill="var(--wood)" />
+              <path d="M186 104h96l-8 30h-80Z" fill="var(--bone-dim)" />
+              <rect x="180" y="98" width="108" height="8" rx="3" fill="var(--bone)" />
+              <circle class="v-steam" cx="214" cy="88" r="9" fill="var(--bone)" opacity="0.6" />
+              <circle class="v-steam v-steam--2" cx="248" cy="86" r="8" fill="var(--bone)" opacity="0.6" />
+              <g class="v-timer">
+                <circle cx="292" cy="40" r="14" fill="none" stroke="var(--bulb-warm)" stroke-width="3" />
+                <path d="M292 40v-10" stroke="var(--bulb-warm)" stroke-width="3" />
+              </g>
+            </svg>
+            <span class="poster__ghost" data-ghost data-expr="neutral" data-acc="chef-hat" data-tone="bone" data-size="80"></span>
+          </div>
+          <div class="poster__body">
+            <p class="poster__kicker">A Cooking Show</p>
+            <h2 id="p-cook">Grandma’s Cookies</h2>
+            <p class="poster__url"><code>/recipes/grandmas-cookies</code></p>
+            <p class="poster__premise">The ghost chef bakes the missing page from scratch, live. The ingredients are HTML tags. You hand them over and hope the oven is forgiving.</p>
+            <a class="poster__cta" href="/recipes/grandmas-cookies">See it<span class="visually-hidden">: Grandma’s Cookies, a cooking show</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="lobby-foot">
+      <p>The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: <em>Haunted</em>).</p>
+      <p>Every lost page gets a show.</p>
+    </footer>
     <script type="module" src="/src/site/site.ts"></script>
   </body>
 </html>

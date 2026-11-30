@@ -4,42 +4,87 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Now Playing: No Show · The Ghost Light Theatre</title>
+    <meta name="description" content="A haunted theatre where every missing page becomes a show, performed badly by ghosts." />
     <meta name="theme-color" content="#12090c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="lobby">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="site">
-      <nav class="site-nav" aria-label="Site">
-        <a href="/" aria-current="page">Home</a>
-        <a href="/programme/">Programme</a>
-        <a href="/about/">About</a>
-        <a href="/credits/">Credits</a>
+    <div class="lobby__valance" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--left" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--right" aria-hidden="true"></div>
+
+    <header class="lobby-bar">
+      <a class="lobby-bar__brand" href="/">Ghost Light <span>Theatre</span></a>
+      <nav class="lobby-nav" aria-label="Site">
+        <ul>
+          <li><a href="/" aria-current="page">Lobby</a></li>
+          <li><a href="/programme/">Programme</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/credits/">Credits</a></li>
+        </ul>
       </nav>
-      <main id="main">
-        <div class="site-hero">
-          <div>
-            <h1 class="site-marquee">Now Playing: <span>No Show</span></h1>
-            <p class="site-tagline">The page didn’t show. The ghosts did.</p>
+    </header>
+
+    <main id="main" class="lobby__main">
+      <section class="hero" aria-labelledby="hero-title" data-wake>
+        <div class="hero__copy">
+          <h1 id="hero-title" class="marquee-sign">
+            <span class="marquee-sign__kicker">Now playing</span>
+            <span class="marquee-sign__title">No <span>Show</span></span>
+          </h1>
+          <p class="hero__tagline">The page didn’t show. The ghosts did.</p>
+          <p class="hero__lede">
+            The Ghost Light Theatre only performs shows nobody booked. Ask for any address that doesn’t exist and the
+            resident ghosts put on a play about it, right there, with a real 404. They have no script. You are their stage manager.
+          </p>
+          <div class="hero__actions">
+            <a id="get-lost" class="cta" href="/ghost">Get lost <span class="cta__arrow" aria-hidden="true">→</span></a>
+            <p class="hero__hint">Tonight’s wrong turn: <code id="get-lost-path">/ghost</code></p>
           </div>
-          <div data-ghost-slot></div>
-        </div>
-        <div class="site-card">
-          <h2>The box office is open. The shows are somewhere else.</h2>
-          <p>The Ghost Light Theatre only performs shows nobody booked. Every time someone asks for a page that doesn’t exist, the resident ghosts put on a play about it. They have no script. They improvise. Badly.</p>
-          <p>To see a show, get lost: try <a href="/ghost">/ghost</a> or <a href="/deep/lost/page">/deep/lost/page</a>, or type any address that isn’t real.</p>
-        </div>
-        <div class="site-card">
-          <h2>Where to next</h2>
-          <ul class="site-list">
-            <li><a href="/programme/">The programme</a>: what the ghosts are (badly) performing.</li>
-            <li><a href="/about/">About the theatre</a>: how the true 404 works.</li>
-            <li><a href="/credits/">Credits</a>: cast, crew and AI disclosure.</li>
+          <ul class="hero__links" aria-label="More from the lobby">
+            <li><a href="/programme/">Tonight’s programme</a></li>
+            <li><a href="/about/">About the theatre</a></li>
+            <li><a href="/credits/">Credits</a></li>
           </ul>
         </div>
-      </main>
-      <p class="site-foot">The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: Haunted).</p>
-    </div>
+
+        <div class="hero__stage" aria-hidden="true">
+          <span class="hero__ghost hero__ghost--a" data-ghost data-expr="smug" data-acc="top-hat" data-tone="bone" data-size="120"></span>
+          <span class="hero__ghost hero__ghost--b" data-ghost data-expr="panicked" data-acc="none" data-tone="dim" data-size="64"></span>
+          <div class="hero__lamp">
+            <svg viewBox="0 0 60 200" focusable="false">
+              <circle class="lamp__halo" cx="30" cy="30" r="30" />
+              <circle class="lamp__bulb" cx="30" cy="30" r="9" />
+              <path class="lamp__cage" d="M19 30a11 13 0 0 1 22 0M19 30a11 13 0 0 0 22 0M30 15v30" />
+              <rect class="lamp__pole" x="28" y="44" width="4" height="140" rx="2" />
+              <path class="lamp__base" d="M8 196 30 178 52 196Z" />
+            </svg>
+          </div>
+          <div class="fog"><span></span><span></span></div>
+        </div>
+      </section>
+
+      <div class="strip">
+        <section class="strip__item" aria-labelledby="how-1">
+          <h2 id="how-1">1. Get lost</h2>
+          <p>Type any address that isn’t real, like <code>/my-cv-final-v3</code>. The theatre answers with a true 404.</p>
+        </section>
+        <section class="strip__item" aria-labelledby="how-2">
+          <h2 id="how-2">2. Pick a door</h2>
+          <p>Four genres wait in the hallway. Your lost URL becomes the title of whichever show you walk into.</p>
+        </section>
+        <section class="strip__item" aria-labelledby="how-3">
+          <h2 id="how-3">3. Run the show</h2>
+          <p>Hand props, call cues and direct a cast of hopeless ghosts while the ghost audience decides how it ends.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="lobby-foot">
+      <p>The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: <em>Haunted</em>).</p>
+      <p>Every lost page gets a show.</p>
+    </footer>
     <script type="module" src="/src/site/site.ts"></script>
   </body>
 </html>

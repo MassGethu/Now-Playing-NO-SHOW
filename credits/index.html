@@ -4,35 +4,76 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Credits · Now Playing: No Show</title>
+    <meta name="description" content="Cast, crew, tools and AI disclosure for Now Playing: No Show." />
     <meta name="theme-color" content="#12090c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="lobby">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="site">
-      <nav class="site-nav" aria-label="Site">
-        <a href="/">Home</a>
-        <a href="/programme/">Programme</a>
-        <a href="/about/">About</a>
-        <a href="/credits/" aria-current="page">Credits</a>
+    <div class="lobby__valance" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--left" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--right" aria-hidden="true"></div>
+
+    <header class="lobby-bar">
+      <a class="lobby-bar__brand" href="/">Ghost Light <span>Theatre</span></a>
+      <nav class="lobby-nav" aria-label="Site">
+        <ul>
+          <li><a href="/">Lobby</a></li>
+          <li><a href="/programme/">Programme</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/credits/" aria-current="page">Credits</a></li>
+        </ul>
       </nav>
-      <main id="main">
-        <h1>Credits and disclosure</h1>
-        <div class="site-card">
-          <h2>AI tools</h2>
-          <p>Built with Claude Code (Anthropic) and Codex (OpenAI) as coding agents, directed and reviewed by the team. See <code>CREDITS.md</code> in the repository for the full log.</p>
-        </div>
-        <div class="site-card">
-          <h2>Third-party assets</h2>
-          <p>None. All illustrations are hand-written SVG, all sounds are synthesised in the browser with the Web Audio API, and the type uses system fonts.</p>
-        </div>
-        <div class="site-card">
-          <h2>Open-source tools</h2>
-          <p>Vite, TypeScript, ESLint, Playwright and axe-core (development only; none ship to visitors).</p>
-        </div>
-      </main>
-      <p class="site-foot">The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: Haunted).</p>
-    </div>
+    </header>
+
+    <main id="main" class="lobby__main">
+      <div class="credits">
+        <h1 class="page-title">Credits</h1>
+
+        <section class="credits__block" aria-labelledby="c-company">
+          <h2 id="c-company">The company</h2>
+          <dl>
+            <dt>Direction, review and taste</dt><dd>The team</dd>
+            <dt>Ghost actors</dt><dd>Themselves, badly</dd>
+            <dt>Ghost audience</dt><dd>Row Z, always</dd>
+            <dt>The ghost light</dt><dd>One bare bulb</dd>
+          </dl>
+        </section>
+
+        <section class="credits__block" aria-labelledby="c-ai">
+          <h2 id="c-ai">AI disclosure</h2>
+          <dl>
+            <dt>Engine, hallway, musical and these pages</dt><dd>Claude Code (Anthropic), including its sub-agents</dd>
+            <dt>Courtroom, heist and cooking plays</dt><dd>Codex (OpenAI)</dd>
+          </dl>
+          <p>Both worked as coding agents, directed and reviewed by the team. The full log is in <code>CREDITS.md</code> in the repository.</p>
+        </section>
+
+        <section class="credits__block" aria-labelledby="c-assets">
+          <h2 id="c-assets">Third-party assets</h2>
+          <p><strong>None.</strong> Every illustration is hand-written SVG, every sound is synthesised in your browser with the Web Audio API, and the type is your system’s own fonts.</p>
+        </section>
+
+        <section class="credits__block" aria-labelledby="c-tools">
+          <h2 id="c-tools">Open-source tools</h2>
+          <p>Vite · TypeScript · ESLint · Playwright · axe-core · Netlify CLI</p>
+          <p>Development only. None of them ship to your browser.</p>
+        </section>
+
+        <section class="credits__block" aria-labelledby="c-fin">
+          <h2 id="c-fin" class="visually-hidden">The end</h2>
+          <p class="credits__fin">Fin. The ghost light stays on.</p>
+          <div class="credits__ghost" aria-hidden="true">
+            <span data-ghost data-expr="asleep" data-acc="none" data-tone="dim" data-size="80"></span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="lobby-foot">
+      <p>The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: <em>Haunted</em>).</p>
+      <p>Every lost page gets a show.</p>
+    </footer>
     <script type="module" src="/src/site/site.ts"></script>
   </body>
 </html>

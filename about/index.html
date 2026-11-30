@@ -4,33 +4,65 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>About · Now Playing: No Show</title>
+    <meta name="description" content="The story of the Ghost Light Theatre, the folklore behind it, and how its true 404 works." />
     <meta name="theme-color" content="#12090c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="lobby">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="site">
-      <nav class="site-nav" aria-label="Site">
-        <a href="/">Home</a>
-        <a href="/programme/">Programme</a>
-        <a href="/about/" aria-current="page">About</a>
-        <a href="/credits/">Credits</a>
+    <div class="lobby__valance" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--left" aria-hidden="true"></div>
+    <div class="lobby__curtain lobby__curtain--right" aria-hidden="true"></div>
+
+    <header class="lobby-bar">
+      <a class="lobby-bar__brand" href="/">Ghost Light <span>Theatre</span></a>
+      <nav class="lobby-nav" aria-label="Site">
+        <ul>
+          <li><a href="/">Lobby</a></li>
+          <li><a href="/programme/">Programme</a></li>
+          <li><a href="/about/" aria-current="page">About</a></li>
+          <li><a href="/credits/">Credits</a></li>
+        </ul>
       </nav>
-      <main id="main">
-        <h1>About the Ghost Light Theatre</h1>
-        <div class="site-card">
-          <h2>The premise</h2>
-          <p>Real theatres leave a single bulb, the ghost light, burning on an empty stage overnight. Folklore says it lets the ghosts have their turn in the spotlight. Here, every missing page is their cue.</p>
-          <p>You play the stage manager: hand props, call cues and give directions to a cast of incompetent ghost actors, while a ghost audience decides how it ends.</p>
+    </header>
+
+    <main id="main" class="lobby__main">
+      <h1 class="page-title">About the theatre</h1>
+      <p class="page-lede">A programme booklet, found on a seat in row Z. Slightly damp.</p>
+
+      <div class="booklet">
+        <div class="booklet__page">
+          <h2>The house is haunted</h2>
+          <p class="booklet__drop">The world of this hackathon is Haunted, so the theatre is too. When a page goes missing, it doesn’t vanish. It drifts here, to an empty stage where a company of ghost actors performs whatever got lost. They are eerie at rest and ridiculous the moment you touch them.</p>
+
+          <h2>The ghost light</h2>
+          <p>Real theatres leave a single bare bulb burning on an empty stage overnight. It stops the last person out from falling into the orchestra pit. Folklore says it’s also for the ghosts: one light so they can have the stage to themselves after everyone goes home.</p>
+          <p>Here, every missing page is their cue. You play the stage manager: hand props, call cues and give directions, while a ghost audience reacts and decides how it ends.</p>
+          <p class="booklet__folio">i</p>
         </div>
-        <div class="site-card">
-          <h2>How the 404 works</h2>
-          <p>This is a static site. The experience is built to <code>404.html</code> at the publish root, and the host serves it with a real HTTP 404 status for any address that has no file. There is no single-page-app rewrite, so <code>/ghost</code> and <code>/deep/lost/page</code> both return 404, not 200.</p>
-          <p>Sound is off until you turn it on. Motion follows your system setting and can be switched off on the page. The Home button is always visible.</p>
+
+        <div class="booklet__page">
+          <h2>How the true 404 works</h2>
+          <p>This is a static site on Netlify. The whole experience is built into <code>404.html</code> at the publish root. Netlify serves that file, with a real HTTP <strong>404</strong> status, for any address that has no file of its own.</p>
+          <p>There is no single-page-app rewrite. <code>/ghost</code> and <code>/deep/lost/page</code> both return 404, not 200, so the show you see is an honest error page that happens to have a cast.</p>
+
+          <h2>Access notes</h2>
+          <ul>
+            <li>Every page has a skip link, labelled navigation and a visible focus ring.</li>
+            <li>All animation stops when your system asks for reduced motion, and the show adds its own Motion switch.</li>
+            <li>Sound stays off until you turn it on. No jumpscares, no flashing.</li>
+            <li>The Home button is always in the top-left corner of the show.</li>
+            <li>Everything works with a keyboard and a screen reader, and is tested with axe.</li>
+          </ul>
+          <p class="booklet__folio">ii</p>
         </div>
-      </main>
-      <p class="site-foot">The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: Haunted).</p>
-    </div>
+      </div>
+    </main>
+
+    <footer class="lobby-foot">
+      <p>The Ghost Light Theatre · an entry to the haX.baby 404 Hackathon (World: <em>Haunted</em>).</p>
+      <p>Every lost page gets a show.</p>
+    </footer>
     <script type="module" src="/src/site/site.ts"></script>
   </body>
 </html>
