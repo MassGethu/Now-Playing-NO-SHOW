@@ -1,0 +1,245 @@
+/* ---------- House bar: Home is always visible, in every state ---------- */
+.house-bar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--ink-black) 92%, transparent);
+  border-bottom: 1px solid var(--curtain-deep);
+  backdrop-filter: blur(6px);
+}
+.house-bar__brand {
+  margin: 0; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.12em;
+  font-size: var(--step--1); color: var(--bone-dim); text-align: center; flex: 1;
+}
+.house-bar__brand span { color: var(--accent); }
+.house-bar__controls { display: flex; gap: var(--space-2); }
+.house-bar__toggle { padding-inline: var(--space-3); font-size: var(--step--1); }
+.house-bar__toggle[aria-pressed='true'] { border-color: var(--live); color: var(--live); }
+.house-bar__toggle[aria-pressed='true']:hover { color: var(--ink-black); background: var(--live); }
+@media (max-width: 560px) {
+  .house-bar__brand { display: none; }
+  .house-bar__toggle { padding-inline: var(--space-2); }
+}
+
+main { max-width: 72rem; margin: 0 auto; padding: var(--space-3) var(--space-3) 5rem; }
+
+/* ---------- Error panel: the plain-language notice ---------- */
+.error-panel {
+  position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--curtain-deep);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.error-panel__code {
+  margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 2rem + 6vw, 6rem); line-height: 0.9;
+  color: var(--accent); letter-spacing: -0.02em;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.error-panel h1 { font-size: var(--step-3); margin-bottom: var(--space-2); }
+.error-panel__explain { max-width: 60ch; }
+.error-panel__path {
+  font-family: var(--font-mono); font-size: 0.92em; color: var(--live);
+  background: var(--ink-black); padding: 0.1em 0.4em; border-radius: 4px; overflow-wrap: anywhere;
+}
+.error-panel__suggest { font-size: var(--step-1); }
+.error-panel__suggest a { font-weight: 700; }
+.error-panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.error-panel__nav p { margin-bottom: var(--space-1); color: var(--text-muted); font-size: var(--step--1); }
+.error-panel__nav ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); list-style: none; padding: 0; margin: 0; }
+.error-panel__nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-2); }
+@media (max-width: 640px) {
+  .error-panel { grid-template-columns: 1fr; gap: 0; padding: var(--space-3); }
+}
+
+/* ---------- Hallway scene ---------- */
+.hallway__intro { margin-bottom: var(--space-3); }
+.hallway__intro h2 { font-size: var(--step-2); }
+.hallway__intro p { color: var(--text-muted); max-width: 62ch; }
+
+.hallway__scene {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr auto; gap: var(--space-4); align-items: end;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 60% 50% at 92% 18%, color-mix(in srgb, var(--bulb-warm) 22%, transparent), transparent 70%),
+    repeating-linear-gradient(90deg, var(--curtain-deep) 0 18px, var(--curtain-shadow) 18px 26px, var(--curtain-deep) 26px 44px) top / 100% 2.2rem no-repeat,
+    linear-gradient(to bottom, transparent 72%, var(--wood) 72%, var(--ink-black) 100%),
+    linear-gradient(to bottom, var(--ink-raised), var(--ink-black) 72%);
+  border: 1px solid var(--curtain-deep);
+  transition: filter var(--dur-slow) var(--ease-drift), background var(--dur-slow);
+}
+.hallway__scene::after {
+  /* floorboard lines */
+  content: ''; position: absolute; inset: auto 0 0 0; height: 28%; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 80px, color-mix(in srgb, var(--ink-black) 60%, transparent) 80px 82px);
+}
+
+.usher { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.usher__bubble {
+  background: var(--bone); color: var(--ink-black);
+  border-radius: 12px; padding: var(--space-2) var(--space-3); font-size: var(--step--1);
+  position: relative; max-width: 16rem;
+}
+.usher__bubble::before {
+  content: ''; position: absolute; left: 1.5rem; bottom: 100%;
+  border: 8px solid transparent; border-bottom-color: var(--bone);
+}
+.usher__line { margin: 0 0 var(--space-1); }
+.usher__link { color: var(--curtain-shadow); font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
+.usher__link:hover { color: var(--ink-black); }
+.usher .ghost-svg { order: -1; }
+
+.doors { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.door {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); justify-items: center;
+  color: var(--bone); text-align: center; border-radius: var(--radius); padding: var(--space-1);
+}
+.door:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+.marquee {
+  position: relative; display: grid; gap: 2px; width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2);
+  background: var(--ink-black); border: 2px solid var(--bulb-warm); border-radius: 4px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bulb-warm) 25%, transparent);
+}
+.marquee__bulbs {
+  position: absolute; inset: -5px; pointer-events: none; border-radius: 6px;
+  background: radial-gradient(circle, var(--bulb-warm) 0 2px, transparent 2.5px) 0 0 / 12px 12px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 4px; opacity: 0.7;
+}
+.marquee__genre { font-family: var(--font-display); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.1em; color: var(--bone-dim); }
+.marquee__url { font-family: var(--font-mono); font-size: var(--step--1); color: var(--bone); overflow-wrap: anywhere; }
+
+.door__frame {
+  position: relative; display: block; width: min(100%, 9rem); aspect-ratio: 3 / 5;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood));
+  border: 6px solid var(--curtain-deep); border-bottom: 0; border-radius: 48% 48% 0 0 / 22% 22% 0 0;
+  box-shadow: inset 0 0 0 2px var(--ink-black), 0 -4px 30px color-mix(in srgb, var(--ink-black) 80%, transparent);
+  transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
+  transform-origin: 0 50%;
+}
+.door__panel { position: absolute; inset: 42% 16% 10%; border: 2px solid color-mix(in srgb, var(--ink-black) 50%, transparent); border-radius: 3px; }
+.door__window {
+  position: absolute; left: 30%; right: 30%; top: 14%; height: 18%; border-radius: 50% 50% 6px 6px;
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--phosphor) 35%, transparent), var(--ink-black) 70%);
+  border: 2px solid var(--ink-black);
+}
+.door__knob { position: absolute; right: 12%; top: 58%; width: 9px; height: 9px; border-radius: 50%; background: var(--bulb-warm); }
+.door__hint { font-style: italic; font-size: var(--step--1); color: var(--bone-dim); min-height: 2.6em; }
+.door__badge {
+  font-family: var(--font-display); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em;
+  background: var(--accent); color: var(--on-accent); padding: 0.15em 0.6em; border-radius: 3px;
+}
+.door:hover .door__frame, .door:focus-visible .door__frame { transform: perspective(500px) rotateY(-14deg); box-shadow: inset 0 0 0 2px var(--ink-black), 18px 0 30px color-mix(in srgb, var(--phosphor) 18%, transparent); }
+
+.door--visitor .marquee { border-color: var(--accent); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent); }
+.door--visitor .marquee__url { color: var(--bone); font-weight: 700; text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+.door--visitor .marquee__bulbs { animation: bulbs-chase 1.2s steps(2) infinite; opacity: 1; }
+@keyframes bulbs-chase { to { background-position: 6px 0; } }
+
+.door--rehearsal .door__window { background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bulb-warm) 30%, transparent), var(--ink-black) 70%); }
+.door--rehearsal .marquee { border-style: dashed; }
+
+.hallway__end { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.exit-sign {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: 0.2em; font-size: var(--step--1);
+  color: var(--phosphor); border: 2px solid var(--phosphor); padding: 0.1em 0.5em; border-radius: 3px;
+  text-shadow: 0 0 8px var(--phosphor);
+}
+.ghost-light { all: unset; cursor: pointer; display: block; width: 3.4rem; min-height: var(--tap); border-radius: var(--radius); padding: var(--space-1); }
+.ghost-light:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ghost-light__art { display: block; width: 100%; height: auto; overflow: visible; }
+.ghost-light__halo { fill: var(--bulb-warm); opacity: 0.18; transition: opacity var(--dur-slow); }
+.ghost-light__bulb { fill: var(--bulb-warm); filter: drop-shadow(0 0 10px var(--bulb-warm)); transition: fill var(--dur-slow), filter var(--dur-slow); }
+.ghost-light__cage { fill: none; stroke: var(--bone-dim); stroke-width: 2; }
+.ghost-light__pole, .ghost-light__base { fill: var(--bone-dim); }
+.ghost-light:hover .ghost-light__halo { opacity: 0.32; }
+
+.hallway__sneak {
+  position: absolute; z-index: 1; bottom: 18%; left: -60px; opacity: 0.55; pointer-events: none;
+  animation: sneak 22s linear 3s infinite;
+}
+@keyframes sneak {
+  0% { transform: translateX(0) translateY(0); }
+  45% { transform: translateX(55vw) translateY(-8px); }
+  50% { transform: translateX(55vw) translateY(-8px) scaleX(-1); }
+  100% { transform: translateX(-10vw) translateY(0) scaleX(-1); }
+}
+
+/* ---------- Lights out: the hidden discovery ---------- */
+:root[data-lights='out'] body { background: var(--ink-deep); }
+:root[data-lights='out'] .hallway__scene { background: var(--ink-deep); }
+:root[data-lights='out'] .door { filter: brightness(0.35); }
+:root[data-lights='out'] .door:focus-visible { filter: brightness(0.8); }
+:root[data-lights='out'] .usher { filter: brightness(0.5); }
+:root[data-lights='out'] .ghost-light__bulb { fill: var(--wood); filter: none; }
+:root[data-lights='out'] .ghost-light__halo { opacity: 0; }
+:root[data-lights='out'] .hallway__sneak { display: none; }
+
+.secret {
+  position: relative; z-index: 3; grid-column: 1 / -1;
+  text-align: center; padding: var(--space-3);
+  border: 1px dashed var(--phosphor-dim); border-radius: var(--radius);
+}
+.secret__title { font-family: var(--font-display); font-size: var(--step-1); color: var(--phosphor); margin-bottom: var(--space-2); }
+.secret__text { color: var(--bone); max-width: 56ch; margin: var(--space-2) auto 0; }
+.secret__svg { width: min(100%, 26rem); height: auto; overflow: visible; }
+.secret__ghost .ghost__body { animation: waltz 6s var(--ease-drift) infinite; }
+.secret__ghost--b .ghost__body { animation-delay: -2s; }
+.secret__ghost--c .ghost__body { animation-delay: -4s; }
+@keyframes waltz {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  33% { transform: translate(18px, -10px) rotate(4deg); }
+  66% { transform: translate(-14px, -4px) rotate(-2deg) scale(1.03, 0.97); }
+}
+
+/* ---------- Rehearsal + reviews ---------- */
+.rehearsal { background: var(--surface); border: 1px dashed var(--bulb-warm); border-radius: var(--radius); padding: var(--space-4); }
+.rehearsal__svg { display: block; width: min(100%, 26rem); height: auto; margin: var(--space-3) auto; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bulb-warm) 16%, transparent), var(--ink-black) 75%); border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; border: 6px solid var(--wood); }
+.rehearsal__script { fill: var(--bone); stroke: var(--ink-black); }
+.rehearsal__ghost--0 .ghost__body { animation: ghost-drift 2.2s var(--ease-drift) infinite alternate; }
+.rehearsal__ghost--2 .ghost__body { animation: rehearse-argue 1.4s ease-in-out infinite; }
+@keyframes rehearse-argue { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateX(4px); } }
+
+.reviews-wall { margin-top: var(--space-4); background: var(--surface); border-radius: var(--radius); border: 1px solid var(--curtain-deep); }
+.reviews-wall summary { cursor: pointer; padding: var(--space-3); min-height: var(--tap); font-family: var(--font-display); }
+.reviews-wall__list { margin: 0; padding: 0 var(--space-4) var(--space-3); }
+.reviews-wall__list li { margin-bottom: var(--space-2); }
+.reviews-wall__genre { font-family: var(--font-display); color: var(--accent); }
+
+/* ---------- Caption bar ---------- */
+.caption-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--ink-black) 94%, transparent);
+  border-top: 1px solid var(--curtain-deep);
+  color: var(--bone); font-style: italic; font-size: var(--step--1); text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hallway__scene { grid-template-columns: 1fr; padding: var(--space-5) var(--space-3) var(--space-3); }
+  .usher { flex-direction: row; align-items: center; }
+  .usher .ghost-svg { width: 64px; height: auto; }
+  .hallway__end { flex-direction: row; justify-content: flex-end; }
+}
+@media (max-width: 560px) {
+  .doors { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+  .door__frame { width: min(100%, 7rem); }
+}
+
+/* ---------- Motion off ---------- */
+:root[data-motion='off'] .hallway__sneak,
+:root[data-motion='off'] .door--visitor .marquee__bulbs,
+:root[data-motion='off'] .secret__ghost .ghost__body,
+:root[data-motion='off'] .rehearsal__ghost--0 .ghost__body,
+:root[data-motion='off'] .rehearsal__ghost--2 .ghost__body { animation: none; }
+:root[data-motion='off'] .door__frame { transition: none; }
+:root[data-motion='off'] .hallway__sneak { display: none; }

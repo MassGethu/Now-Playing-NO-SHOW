@@ -1,0 +1,201 @@
+import { play as playSound } from '../engine/audio.ts';
+import { caption } from '../engine/captions.ts';
+import { mountPlay, type PlayHandle } from '../engine/engine.ts';
+import { allReviews } from '../engine/reviews.ts';
+import { el, truncatePath } from '../engine/text.ts';
+import type { Genre } from '../engine/types.ts';
+import { createGhostSvg } from '../shared/ghost.ts';
+import { svg } from '../shared/svg.ts';
+import { assignDoors, GENRE_INFO, type DoorInfo } from './doors.ts';
+import { ghostLightFound, markGhostLightFound, seatLabels, type Memory } from './memory.ts';
+import { isPlayReady, loadPlay } from './registry.ts';
+import type { Suggestion } from './suggest.ts';
+
+interface HallwayOptions {
+  host: HTMLElement;
+  path: string;
+  memory: Memory;
+  suggestion: Suggestion;
+}
+
+function usherLine(memory: Memory, s: Suggestion): string {
+  const where = s.confident ? `You probably meant “${s.route.label}”.` : 'No idea what you meant. Try the home page.';
+  if (memory.visits >= 3) return `Row Z, seat ${memory.visits}. Reserved for you, apparently. ${where} Again.`;
+  if (memory.visits === 2) return `You again? Still not a page. ${where}`;
+  return `Fine. ${where} Don’t tell anyone I helped. Or pick a door, I don’t care.`;
+}
+
+function buildDoor(door: DoorInfo, onOpen: (d: DoorInfo, btn: HTMLButtonElement) => void): HTMLElement {
+  const ready = isPlayReady(door.genre);
+  const name = `${door.label}: ${door.url}${door.isVisitor ? ' (your lost page)' : ''}${ready ? '' : ' (rehearsal in progress)'}`;
+  const bulbs = el('span', { className: 'marquee__bulbs', attrs: { 'aria-hidden': 'true' } });
+  const marquee = el('span', { className: 'marquee', attrs: { 'aria-hidden': 'true' } }, [
+    bulbs,
+    el('span', { className: 'marquee__genre', text: door.label }),
+    el('span', { className: 'marquee__url', text: truncatePath(door.url, 28) }),
+  ]);
+  const btn = el('button', {
+    className: `door door--${door.genre}${door.isVisitor ? ' door--visitor' : ''}${ready ? '' : ' door--rehearsal'}`,
+    attrs: { type: 'button', 'aria-label': `Enter ${name}`, 'data-genre': door.genre },
+  }, [
+    marquee,
+    el('span', { className: 'door__frame', attrs: { 'aria-hidden': 'true' } }, [
+      el('span', { className: 'door__panel' }),
+      el('span', { className: 'door__window' }),
+      el('span', { className: 'door__knob' }),
+    ]),
+    el('span', { className: 'door__hint', attrs: { 'aria-hidden': 'true' }, text: ready ? GENRE_INFO[door.genre].hint : 'Rehearsal in progress' }),
+    door.isVisitor ? el('span', { className: 'door__badge', attrs: { 'aria-hidden': 'true' }, text: 'Your page, in lights' }) : null,
+  ]);
+  btn.addEventListener('click', () => onOpen(door, btn));
+  return el('li', { className: 'doors__item' }, [btn]);
+}
+
+function ghostLight(onToggle: (btn: HTMLButtonElement) => void): HTMLElement {
+  const art = svg('svg', { viewBox: '0 0 60 160', class: 'ghost-light__art', 'aria-hidden': 'true' }, [
+    svg('circle', { cx: 30, cy: 26, r: 26, class: 'ghost-light__halo' }),
+    svg('path', { d: 'M18 14 Q30 -2 42 14 L42 36 L18 36 Z', class: 'ghost-light__cage' }),
+    svg('circle', { cx: 30, cy: 24, r: 9, class: 'ghost-light__bulb' }),
+    svg('rect', { x: 28, y: 36, width: 4, height: 100, class: 'ghost-light__pole' }),
+    svg('path', { d: 'M12 156 L30 134 L48 156 Z', class: 'ghost-light__base' }),
+  ]);
+  // Deliberately understated: a focusable lamp, not an advertised feature.
+  const btn = el('button', { className: 'ghost-light', attrs: { type: 'button', 'aria-label': 'Ghost light', 'aria-pressed': 'false' } }, [art]);
+  btn.addEventListener('click', () => onToggle(btn));
+  return btn;
+}
+
+function secretScene(): HTMLElement {
+  const stage = svg('svg', { viewBox: '0 0 320 140', class: 'secret__svg', role: 'img', 'aria-label': 'Three glowing ghosts waltz slowly in the dark. One bows.' });
+  ['a', 'b', 'c'].forEach((k, i) => {
+    const { ghost } = createGhostSvg({ tone: 'phosphor', expression: i === 1 ? 'smug' : 'asleep' });
+    const g = svg('g', { transform: `translate(${40 + i * 90} 10) scale(0.85)`, class: `secret__ghost secret__ghost--${k}` });
+    g.append(ghost.el);
+    stage.append(g);
+  });
+  return el('div', { className: 'secret', attrs: { hidden: '' } }, [
+    el('p', { className: 'secret__title', text: 'Lights out. The real residents are on.' }),
+    stage,
+    el('p', { className: 'secret__text', text: 'No script, no audience, no missing page. Just the ghosts who actually live here, waltzing slowly where the actors stood. The smallest one bows to you, then pretends it didn’t.' }),
+  ]);
+}
+
+function reviewsWall(): HTMLElement {
+  const details = el('details', { className: 'reviews-wall' });
+  const summary = el('summary');
+  const list = el('ul', { className: 'reviews-wall__list' });
+  const render = () => {
+    const all = allReviews();
+    const items = Object.entries(all).flatMap(([genre, rs]) => rs.map((r) => ({ genre: genre as Genre, r })));
+    summary.textContent = `The Critic’s wall of Bad Reviews (${items.length})`;
+    list.replaceChildren(
+      ...(items.length
+        ? items.map(({ genre, r }) => el('li', {}, [el('span', { className: 'reviews-wall__genre', text: GENRE_INFO[genre]?.label ?? genre }), el('span', { text: ` ${r}` })]))
+        : [el('li', { text: 'Nothing yet. The Critic is sharpening a pencil.' })]),
+    );
+  };
+  render();
+  details.append(summary, list);
+  details.addEventListener('toggle', render);
+  return details;
+}
+
+function rehearsal(door: DoorInfo, onBack: () => void): HTMLElement {
+  const art = svg('svg', { viewBox: '0 0 320 150', class: 'rehearsal__svg', role: 'img', 'aria-label': 'Through a small window: three ghosts rehearse. One holds the script upside down, one is asleep, one is arguing with a ladder.' });
+  const faces = ['offended', 'asleep', 'panicked'] as const;
+  faces.forEach((expression, i) => {
+    const g = svg('g', { transform: `translate(${30 + i * 95} 12) scale(0.9)`, class: `rehearsal__ghost rehearsal__ghost--${i}` });
+    g.append(createGhostSvg({ expression, accessory: i === 0 ? 'top-hat' : 'none' }).ghost.el);
+    art.append(g);
+  });
+  art.append(svg('rect', { x: 34, y: 84, width: 40, height: 28, rx: 2, class: 'rehearsal__script', transform: 'rotate(180 54 98)' }));
+  const back = el('button', { className: 'btn', text: 'Back to the hallway', attrs: { type: 'button' } });
+  back.addEventListener('click', onBack);
+  const heading = el('h2', { text: `Rehearsal in progress: ${door.label}`, attrs: { tabindex: '-1' } });
+  return el('section', { className: 'rehearsal', attrs: { 'aria-label': 'Rehearsal in progress' } }, [
+    heading,
+    el('p', { text: `This show isn’t ready yet. Through the little window you can see the cast rehearsing “${door.url}”. It is going about as well as you would expect.` }),
+    art,
+    back,
+  ]);
+}
+
+export function mountHallway({ host, path, memory, suggestion }: HallwayOptions): void {
+  const doors = assignDoors(path);
+  const scene = el('div', { className: 'hallway__scene' });
+  const view = el('div', { className: 'hallway__view' });
+  let play: PlayHandle | null = null;
+  let lastDoor: HTMLButtonElement | null = null;
+
+  const usher = createGhostSvg({ expression: memory.visits >= 2 ? 'offended' : 'neutral', accessory: 'cap', size: 88 });
+  usher.svg.classList.add('ghost--drift');
+  const usherSays = el('p', { className: 'usher__line' }, [el('strong', { text: 'The Usher: ' }), el('span', { text: usherLine(memory, suggestion) })]);
+  const usherLink = el('a', { className: 'usher__link', text: `Take me to ${suggestion.route.label}`, attrs: { href: suggestion.route.path } });
+
+  const doorList = el('ul', { className: 'doors', attrs: { 'aria-label': 'Four doors, four shows' } }, doors.map((d) => buildDoor(d, open)));
+  const secret = secretScene();
+  const sneak = createGhostSvg({ expression: 'panicked', size: 40 });
+  sneak.svg.classList.add('hallway__sneak');
+
+  scene.append(
+    el('div', { className: 'usher' }, [usher.svg, el('div', { className: 'usher__bubble' }, [usherSays, usherLink])]),
+    doorList,
+    el('div', { className: 'hallway__end' }, [ghostLight(toggleLight), el('span', { className: 'exit-sign', attrs: { 'aria-hidden': 'true' }, text: 'EXIT' })]),
+    sneak.svg,
+    secret,
+  );
+  view.append(scene, reviewsWall());
+  host.append(view);
+
+  function showHallway(): void {
+    play?.destroy();
+    play = null;
+    view.replaceChildren(scene, reviewsWall());
+    caption('You are back in the hallway. The doors creak politely.');
+    lastDoor?.focus();
+  }
+
+  async function open(door: DoorInfo, btn: HTMLButtonElement): Promise<void> {
+    lastDoor = btn;
+    playSound('click');
+    if (!isPlayReady(door.genre)) {
+      view.replaceChildren(rehearsal(door, showHallway));
+      caption(`Rehearsal in progress for ${door.label}. Someone is holding the script upside down.`);
+      view.querySelector<HTMLElement>('h2')?.focus();
+      return;
+    }
+    btn.setAttribute('aria-busy', 'true');
+    const script = await loadPlay(door.genre).catch(() => null);
+    btn.removeAttribute('aria-busy');
+    if (!script) {
+      view.replaceChildren(rehearsal(door, showHallway));
+      return;
+    }
+    const playHost = el('div', { className: 'hallway__play' });
+    view.replaceChildren(playHost);
+    play = mountPlay(playHost, script, {
+      url: door.url,
+      seatLabels: seatLabels(memory),
+      suggestion: { path: suggestion.route.path, label: suggestion.route.label },
+      onExit: showHallway,
+    });
+    playHost.scrollIntoView({ block: 'start' });
+  }
+
+  function toggleLight(btn: HTMLButtonElement): void {
+    const out = document.documentElement.dataset.lights !== 'out';
+    document.documentElement.dataset.lights = out ? 'out' : 'on';
+    btn.setAttribute('aria-pressed', String(out));
+    secret.hidden = !out;
+    playSound(out ? 'chord' : 'click');
+    if (out) {
+      const first = !ghostLightFound();
+      markGhostLightFound();
+      caption(
+        `The ghost light goes out. In the dark, the theatre’s real residents drift onto the empty stage and waltz, very slowly. ${first ? 'You found the secret show.' : 'They remember you.'} Press the ghost light again to switch it back on.`,
+      );
+    } else {
+      caption('The ghost light flickers back on. The residents scatter, pretending nothing happened.');
+    }
+  }
+}
