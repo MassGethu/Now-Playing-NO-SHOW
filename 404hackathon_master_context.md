@@ -215,6 +215,7 @@ Additional derived tokens (e.g., warm bulb glow, curtain shadow) must be added t
 - **Vite + TypeScript**, vanilla DOM/SVG/CSS (or a light framework if both agents agree — decide once, before code starts, and record it here).
 - Animation: CSS + Web Animations API; optionally a small library (e.g., GSAP) — must be credited.
 - Hosting: **Netlify or Vercel**, static.
+- **Decided (Phase 0, 30 Nov):** vanilla TypeScript + DOM/SVG + Web Animations API, no UI framework, no animation library. System font stacks (no downloaded fonts). Sound is synthesised with Web Audio (no audio files). Hosted on **Netlify** (`now-playing-no-show.netlify.app`), deployed manually with the Netlify CLI. Plays are auto-discovered from `src/plays/*/index.ts`; see `CODEX_HANDOFF.md`.
 
 ### 6.3 Routing & the true 404 (gate-critical)
 - The real site has a home page (`/`) and a few real routes (e.g., `/programme`, `/about`, `/credits`) — these exist so the fuzzy suggestion has real targets.
