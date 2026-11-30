@@ -1,0 +1,61 @@
+/*
+ * Design tokens: the ONLY place colours, fonts and motion timings are defined.
+ * Base palette = the official Haunted world palette. Everything else is a tint
+ * or shade of those four. Contrast pairs are checked by scripts/contrast.mjs
+ * (run as part of `npm run verify`); add any new text/background pair there.
+ */
+:root {
+  /* Haunted base palette */
+  --ink-black: #12090c;
+  --bone: #f1e6d6;
+  --curtain-red: #ff5c61;
+  --phosphor: #9dff7a;
+
+  /* Derived tints / shades */
+  --ink-raised: #1e1015;        /* panels, cards */
+  --ink-deep: #0a0507;          /* lights-out darkness */
+  --bone-dim: #b9ab9a;          /* secondary text (AA on ink-black & ink-raised) */
+  --curtain-shadow: #7a1f27;    /* velvet folds, decorative only */
+  --curtain-deep: #4a1018;      /* velvet folds, decorative only */
+  --bulb-warm: #ffd9a0;         /* marquee bulbs, ghost light glow */
+  --phosphor-dim: #4f8a3c;      /* decorative ghost glow */
+  --wood: #3a2018;              /* doors, stage boards, decorative only */
+  --wood-light: #5c3424;        /* door panels, decorative only */
+
+  /* Semantic roles */
+  --bg: var(--ink-black);
+  --surface: var(--ink-raised);
+  --text: var(--bone);
+  --text-muted: var(--bone-dim);
+  --accent: var(--curtain-red);
+  --live: var(--phosphor);
+  --focus: var(--phosphor);
+  --on-accent: var(--ink-black);
+  --on-live: var(--ink-black);
+
+  /* Type: system stacks only. No downloaded fonts, so no layout shift. */
+  --font-display: 'Rockwell', 'Rockwell Nova', 'Copperplate', 'Bodoni 72', 'Didot', 'Georgia', serif;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', 'Palatino', 'Book Antiqua', 'Georgia', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+
+  --step--1: clamp(0.85rem, 0.82rem + 0.15vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --step-3: clamp(1.9rem, 1.5rem + 2vw, 3.2rem);
+
+  --radius: 6px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --tap: 44px;
+
+  /* Motion: restraint, slow drift */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drift: cubic-bezier(0.45, 0, 0.55, 1);
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --dur-slow: 900ms;
+}

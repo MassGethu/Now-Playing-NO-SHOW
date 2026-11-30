@@ -1,0 +1,11 @@
+.ghost__body { transform-box: fill-box; transform-origin: 50% 100%; }
+.ghost { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--phosphor) 35%, transparent)); }
+.ghost--drift .ghost__body { animation: ghost-drift 5.5s var(--ease-drift) infinite alternate; }
+@keyframes ghost-drift {
+  from { transform: translateY(0) scale(1, 1); }
+  to { transform: translateY(-6px) scale(0.98, 1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost--drift .ghost__body { animation: none; }
+}
+:root[data-motion='off'] .ghost--drift .ghost__body { animation: none; }
