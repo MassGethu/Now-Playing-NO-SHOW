@@ -6,6 +6,8 @@ Our entry to the haX.baby 404 Hackathon (World: **Haunted**). Any missing URL on
 
 **Live:** https://now-playing-no-show.netlify.app · try https://now-playing-no-show.netlify.app/ghost or https://now-playing-no-show.netlify.app/deep/lost/page
 
+**Story:** [STORY.md](./STORY.md) · **Walkthrough (61s):** [media/walkthrough.mp4](./media/walkthrough.mp4)
+
 ## Run locally
 
 ```bash
